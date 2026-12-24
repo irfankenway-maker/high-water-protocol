@@ -1,6 +1,8 @@
 // The missions: where each one plays, its parts, who comes when, and what is said. A part begins with begin() and is watched by story(); S is the fight.
 import { DRY, DECK, UP } from '../plan.js';
 import { VOICE } from './lines.js';
+import { floods, send, near, lane } from './flood.js';
+import { GATES } from '../maps/marina.js';
 // Finds a place away from you, so nobody appears in front of your eyes.
 const away = (S, L, d = 14) => { const m = S.me, Q = L.filter(([x, z, y]) => Math.hypot(x - m.x, z - m.z) > d && !(Math.hypot(x - m.x, z - m.z) < 30 && S.w.clear(m.cam.x, m.cam.y, m.cam.z, x, y + 1.2, z))); return S.r.pick(Q.length ? Q : L.filter(([x, z]) => Math.hypot(x - m.x, z - m.z) > d * 0.7).length ? L.filter(([x, z]) => Math.hypot(x - m.x, z - m.z) > d * 0.7) : L); };
 // Pasir Quay: a crane picks its box up again after a while, never through the Hauler and never while it is about to run.
@@ -142,6 +144,45 @@ export const MISSIONS = {
     begin(S) { S.goal = 'Command post'; S.storm = 0; for (const [x, z, k] of S.L.targets) S.board(x, z, DECK, k); },
     story(S, dt) { const m = S.me; let b = null; for (const q of S.L.spots) if (Math.hypot(q.x - m.x, q.z - m.z) < q.r) b = q; if (!S.use) S.let = 1; if (S.hold(dt * 4, !!b && !!S.let, b?.what)) { S.let = 0; S.ev('open', { k: b.k }); } },
   },
+  marina: {
+    name: 'The Barrage', map: 'marina', place: 'The last gate', text: 'Behind this wall the sea stands three metres high. Corvane keeps the marina dry and lets the water into everyone else’s street. End it.', won: 'Five gates stand open. The water is going down in Block 217, in Lantern Street, everywhere. The sun is up.', done: 'The gates are open', boss: 'Director Corvane', film: 7, swing: 'She swings. Step back!',
+    subs: ['Guards in the garden, no alarm yet.', 'When a siren sounds, leave that channel. Let it take them instead.', 'Take the stairs up and fight west along the wall.', 'Four yellow locks on the wall. Shoot them to pieces.', 'Get off the red line when it dives. Then shoot its open engines.', 'She still has the water. Use it against her.'], bar: 3,
+    begin(S, s, n) {
+      const Y = UP; S.sky = [0.3, 0.42, 0.38, 0.3, 0.2, 0.06][s]; S.storm = s ? Math.max(S.storm, S.sky) : S.sky; S.floodT = 7; S.open = s > 3 ? [1, 1, 0, 1, 1] : [0, 0, 0, 0, 0]; S.pumping = s > 3 ? -0.6 : 0;
+      for (const g of S.L.gens) { if (s > 3 && !g.gone) { g.gone = true; S.ev('unlock', { b: g, mute: 1 }); } else if (s < 4 && (g.gone || g.hp < g.full)) { g.gone = false; g.hp = g.full; S.ev('mended', { b: g }); } } if (s > 2) { S.w.plan(0, 0, 999, 999); S.w.covers(); }
+      { let n = 0; for (const b of S.L.shutters) { const shut = s === 5 || (s < 3 && b.shutter < 0); if (b.gone === shut) { b.gone = !shut; n = 1; } } if (n) { S.w.plan(0, 0, 999, 999); S.w.trim(); S.w.covers(); } } S.toldDown = 0;
+      if (s === 0) { for (const [k, x, z, y] of [['rifle', -40, 9.4, DRY], ['rifle', -36.8, 16.4, DRY], ['flank', -30, 24.6, DRY], ['rifle', -45, 13, DRY]]) S.spawn(k, x, z, y, { calm: 1 }); if (n) S.spawn('rifle', -36, 8, DRY, { calm: 1 }); S.goal = 'Clear the garden gate'; }
+      if (s === 1) { S.goal = 'Cross the flood channels'; S.mark = { x: 26, y: DRY, z: 3.4 }; for (const [k, x, z, y] of [['rifle', -22, 11, DRY], ['rifle', -14, 13.6, 0], ['flank', -20.4, 4, DRY], ['shield', -5, 15.4, DRY], ['rifle', 9.4, 8, DRY]]) S.spawn(k, x, z, y); for (let i = 0; i < Math.min(2, n); i++) S.spawn('rifle', 17.4, i % 2 ? 3 : 12, 0); S.quota = ['rifle', 'flank', 'rifle', 'rifle', 'flank', 'shield'].slice(0, S.threat > 4 ? 4 : 6); S.wait = 16; }
+      if (s === 2) { S.goal = 'Take the control room'; S.mark = { x: -34.7, y: Y, z: -11.4 }; for (const [k, x, z] of [['rifle', 20.6, -11], ['shield', 12.4, -11.4], ['rifle', 3, -10.4], ['flank', -4, -11.6], ['sniper', -30.6, -11.2], ['rifle', -16, -9.4]]) S.spawn(k, x, z, Y); S.spawn('drone', 8, -6, Y); for (let i = 0; i < Math.min(1, n); i++) S.spawn('rifle', i % 2 ? -12 : 6, -11.6, Y); S.quota = ['drone', 'rifle', 'flank', 'drone', 'rifle']; S.wait = 16; }
+      if (s === 3) { S.goal = 'Break the four gate locks'; S.quota = ['rifle', 'flank', 'drone', 'rifle', 'shield', 'flank', 'rifle', 'drone', 'rifle', 'flank', 'rifle', ...Array(n).fill('rifle')].slice(0, 11); S.wait = 5; }
+      if (s === 4) { S.goal = 'Bring down the Kestrel'; const b = S.spawn('kestrel', S.me.x > 0 ? -20 : 24, -34, 17); if (S.mates.length) b.hp = b.hpM *= 1.15; const pals = S.mates.length > 0; for (const [x, z] of pals ? [[-6, 6], [10, 9]] : [[10, 9]]) S.spawn('rifle', x, z, DRY); S.quota = pals ? ['rifle', 'flank', 'rifle', 'rifle', 'flank'] : ['rifle', 'flank', 'rifle']; S.wait = 22; }
+      if (s === 5) { S.goal = 'Stop Director Corvane'; for (const p of S.mates) if (p.y > 2 && !p.dead) p.back(); const x = Math.abs(S.me.x - 2) > 13 ? 9.6 : S.me.x > 2 ? -21.6 : 26.4, b = S.spawn('director', x, 12.4, DRY); b.stage = 0; for (const q of [-1.6, 1.6]) S.spawn('rifle', x + q, 14, DRY); if (n > 1) S.spawn('flank', x, 17, DRY); S.quota = []; S.wait = 20; S.floodT = 11; }
+    },
+    // It is won: no new waves, the storm goes, and the water that runs may finish.
+    after(S, dt) { S.floods = S.floods.filter((q) => q.t >= 0); floods(S, dt); S.storm = Math.max(0, S.storm - dt * 0.2); },
+    story(S, dt, n) {
+      const me = S.me, { stairs, far, west, mid, gens, relays } = S.L, Y = UP; S.storm += Math.sign(S.sky - S.storm) * Math.min(Math.abs(S.sky - S.storm), dt * 0.012); floods(S, dt);
+      const come = (L, d = 13, y) => { const k = S.quota.shift(); let q = away(S, L, d); S.spawn(k, q[0] + S.r.range(-0.6, 0.6), q[1] + S.r.range(-0.6, 0.6), y ?? q[2]); };
+      if (S.step === 0) { if (n <= 1 && S.tm > 4) S.begin(1); }
+      else if (S.step === 1 || (S.step === 2 && me.y < 1)) {
+        if ((S.floodT -= dt) < 0) { S.floodT = S.step === 2 ? 8 : 9.5; const L = GATES.map((x, i) => i).filter((i) => !S.floods.some((q) => q.i === i)), busy = L.filter((i) => S.foes.some((f) => !f.dead && Math.abs(f.x - GATES[i]) < 4 && f.y < 0.2)), c = near(me.x + Math.sin(me.yaw) * 6); send(S, L.includes(c) && S.r() < 0.6 ? c : S.r.pick(busy.length ? busy : L)); } if (S.step === 2) return;
+        if (S.quota.length && n <= 5 && (S.wait -= dt) <= 0) { S.wait = 4; come(far); } if (Math.hypot(me.x - 26, me.z - 3.4) < 9 && n <= 5) S.quota.length = Math.min(S.quota.length, 1); if (me.x > 18 && n <= 2 && S.quota.length < 2) S.begin(2);
+      } else if (S.step === 2) { if (S.quota.length && n <= 5 && (S.wait -= dt) <= 0) { S.wait = 5; come(stairs); } const r = relays[0]; if (S.hold(dt, me.y > 3 && Math.hypot(r.x - me.x, r.z - me.z) < 2, 'stop the gates')) { S.ev('desk', { p: [r.x, UP + 1.2, r.z - 1] }); S.begin(3); } }
+      else if (S.step === 3) {
+        const L = gens.filter((g) => !g.gone).sort((a, b) => Math.hypot(a.x0 - me.x, a.z0 - me.z) - Math.hypot(b.x0 - me.x, b.z0 - me.z)), g = L[0]; gens.forEach((q) => { if (q.gone && !S.open[q.gate]) { S.open[q.gate] = 1; S.pumping = -0.15 * S.open.filter(Boolean).length; S.sky -= 0.03; send(S, q.gate); S.ev('unlock', { b: q, left: L.length, x: GATES[q.gate] }); if (S.quota.length < 2) S.quota.push('rifle', 'flank'); S.wait = Math.min(S.wait, 2); } });
+        S.mark = g ? { x: (g.x0 + g.x1) / 2, y: g.y0, z: (g.z0 + g.z1) / 2 } : S.mark; S.away = !!g; S.barK = (4 - L.reduce((a, q) => a + q.hp / q.full, 0)) / 4; S.barT = `Locks broken: ${4 - L.length} of 4`; if (S.quota.length && n < 5 + Math.floor(S.threat / 3) && (S.wait -= dt) <= 0) { S.wait = 7; come(stairs); if (S.quota.length && n < 3) come(stairs); } if (!g) { S.away = false; if ((S.gap = (S.gap || 0) + dt) > 2.6) { S.gap = 0; S.begin(4); } }
+      } else if (S.step === 4) {
+        const b = S.foes.find((f) => f.kind === 'kestrel'); S.boss = b; if (!b) return; if (!S.told) { S.told = 1; S.ev('bossin', { f: b }); } if (b.dead) { if (S.t - b.diedAt > 5.2) { S.boss = null; for (const f of S.foes) if (!f.dead) f.flee = 1; const s = S.L.shutters.reduce((a, q) => (Math.abs(q.shutter - me.x) < Math.abs(a.shutter - me.x) ? q : a)); if (me.y < 0.6 && !(me.z < 2.6 && Math.abs(me.x - s.shutter) < 1.8)) { S.told = 0; S.begin(5); } else { S.goal = 'Go down to the garden'; S.mark = { x: s.shutter, y: DRY, z: 4 }; if (!S.toldDown) { S.toldDown = 1; S.ev('godown', {}); } } } return; }
+        if (S.quota.length && n < 5 && (S.wait -= dt) <= 0) { S.wait = 11; come(me.y > 3 ? stairs : [...far, ...west, ...mid]); } for (const k of [0.66, 0.33]) if (b.hp < b.hpM * k && !((b.stage || 0) >= 1 - k)) { b.stage = 1 - k; S.quota.push('rifle'); if (S.mates.length) S.quota.push('flank'); S.wait = 0; S.ev('call', { f: b }); }
+      } else if (S.step === 5) {
+        const b = S.last('director'); if (!b || b.dead) { S.open[2] = 1; S.pumping = -0.7; S.storm = 0; return; }
+        if ((S.floodT -= dt) < 0) { S.floodT = 11 / S.diff.brave; const c = near(me.x), L = [0, 1, 2, 3, 4].filter((i) => i !== c && Math.abs(i - c) < 3); send(S, c); send(S, lane(b.x) >= 0 && S.r() < 0.7 && lane(b.x) !== c ? lane(b.x) : S.r.pick(L)); if (!S.toldWater) { S.toldWater = 1; S.ev('order5', { f: b }); } }
+        // at two thirds and at one third of her life she goes up in smoke, comes back somewhere else with fresh plates, and calls guards
+        const st = b.hp < b.hpM * 0.34 ? 2 : b.hp < b.hpM * 0.67 ? 1 : 0; if (st > b.stage && !b.gone_) { b.stage = st; b.gone_ = 1.1; b.guard = 0.1; b.stun = 0; S.ev('smoke', { p: [b.x, b.y, b.z], f: b }); S.ev('call', { f: b }); } if (b.gone_) { b.gone_ -= dt; b.n = 0; b.wait = 0.8; if (b.gone_ <= 0) { b.gone_ = 0; const [x, z, y] = away(S, [...mid, [-22, 6, DRY], [-6, 5.4, DRY], [10, 18, DRY], [26, 8, DRY], [-38, 8, DRY], [41, 9, DRY]], 14), c = S.w.stand(x, z, y); if (c >= 0) { const q = S.w.spot(c); b.x = q.x; b.z = q.z; b.y = S.w.ground(q.x, q.z, q.y + 0.6); } if (b.cov) b.cov.who = null; b.cov = null; b.path = null; b.state = 'pick'; b.plates.chest = b.plM.chest * 0.7; b.plates.head = b.plM.head * 0.7; b.guard = 1; S.ev('smoke', { p: [b.x, b.y, b.z], f: b }); for (const k of st > 1 ? ['flank', 'shield', 'rifle'] : ['rifle', 'flank']) S.quota.push(k); S.wait = 0; } }
+        if (S.quota.length && n < 5 && (S.wait -= dt) <= 0) { S.wait = 3; come([...far, ...west, ...mid]); }
+      }
+    },
+  },
 };
-export const ORDERM = ['block', 'stack', 'lantern', 'port'];
+export const ORDERM = ['block', 'stack', 'lantern', 'port', 'marina'];
 export { VOICE };

@@ -23,6 +23,9 @@ export const KINDS = {
   ferry: { name: 'The Ferryman', hp: 470000, plates: { chest: 120000, head: 90000 }, near: 3, far: 14, walk: 1.75, run: 2.6, dmg: 6.5, rpm: 520, burst: [16, 24], gap: [1.2, 1.8], acc: 0.32, gun: 'lmg', snd: 'lmg', boss: 1, sea: 1 },
   // the machine of Pasir Quay
   hauler: { name: 'The Hauler', hp: 640000, plates: {}, near: 9, far: 17, walk: 2, run: 14, dmg: 11, rpm: 560, burst: [20, 28], gap: [1.5, 2.2], acc: 0.42, gun: 'lmg', snd: 'lmg', boss: 1 },
+  // the Barrage: the director's gunship, and the director
+  kestrel: { name: 'The Kestrel', hp: 600000, plates: {}, near: 9, far: 17, walk: 2, run: 14, dmg: 7, rpm: 640, burst: [18, 26], gap: [1.6, 2.4], acc: 0.38, gun: 'lmg', snd: 'lmg', boss: 1 },
+  director: { name: 'Director Corvane', hp: 620000, plates: { chest: 90000, head: 60000 }, near: 9, far: 22, walk: 2.6, run: 5.4, dmg: 7.5, rpm: 620, burst: [8, 13], gap: [0.7, 1.3], acc: 0.42, gun: 'carb', snd: 'carb', boss: 1, cover: 1, ai: 'rifle' },
 };
 let uid = 1;
 export class Foe {
@@ -44,7 +47,7 @@ export class Foe {
   pick(push = false) {
     const S = this.sim, m = this.tg, K = this.K, w = this.w, seen = S.lastSeen, tx = m.x, tz = m.z, L = [], back = this.hurt() ? 5 : 0; const mf = m.cover ? Math.atan2(-m.cover.nx, -m.cover.nz) : m.yaw; void seen;
     for (const c of w.cov) { if (c.who && c.who !== this && !c.who.dead) continue; const d = Math.hypot(c.x - tx, c.z - tz), go = Math.hypot(c.x - this.x, c.z - this.z); if (go > 30 || d < 3.2) continue; const vx = (tx - c.x) / d, vz = (tz - c.z) / d, f = -(c.nx * vx + c.nz * vz); if (f < 0.35) continue; if (c.high && !c.l && !c.r) continue; if (c.b?.back || c.b?.stairwall) continue;
-      let s = go * 0.34 - f * 2.4; const lo = K.near + back, hi = K.far + back; if (d < lo) s += (lo - d) * 1.1; if (d > hi) s += (d - hi) * (push ? 0.9 : 0.55); if (this.ai === 'flank') { const a = Math.abs(wrap(Math.atan2(c.x - tx, c.z - tz) - mf)); s -= Math.min(a, 2.2) * 3.2; } if (this.ai === 'sniper') s -= (c.y > 3 ? 7 : 0); else if (c.y > 3 && m.y < 3) s += 5; if (S.barOn && this.ai !== 'sniper') s += Math.hypot(c.x - S.mark.x, c.z - S.mark.z) * (S.M.pull || 0.1); if (c === this.cov) s += 3; s += this.bias(c); s += Math.random() * 2.4; if (c.b?.hp) s += 1.2; L.push([s, c, d]); }
+      let s = go * 0.34 - f * 2.4; const lo = K.near + back, hi = K.far + back; if (d < lo) s += (lo - d) * 1.1; if (d > hi) s += (d - hi) * (push ? 0.9 : 0.55); if (this.ai === 'flank') { const a = Math.abs(wrap(Math.atan2(c.x - tx, c.z - tz) - mf)); s -= Math.min(a, 2.2) * 3.2; } if (this.ai === 'sniper') s -= (c.y > 3 ? 7 : 0); else if (c.y > 3 && m.y < 3) s += 5; if (S.barOn && S.mark && this.ai !== 'sniper') s += Math.hypot(c.x - S.mark.x, c.z - S.mark.z) * (S.M.pull || 0.1); if (c === this.cov) s += 3; s += this.bias(c); s += Math.random() * 2.4; if (c.b?.hp) s += 1.2; L.push([s, c, d]); }
     L.sort((a, b) => a[0] - b[0]); const e = m.chest(); let n = 0; for (const [, c] of L) { if (++n > 26) break; for (const o of S.all) if (o !== this && !o.dead && Math.hypot((o.cov?.x ?? o.x) - c.x, (o.cov?.z ?? o.z) - c.z) < 1.5) { c.busy = S.t; break; } if (c.busy === S.t) continue; if (w.clear(e[0], e[1] + 0.3, e[2], c.x, c.y + 0.75, c.z)) continue; const q = this.lean(c); if (!q || !w.clear(q[0], c.y + 1.45, q[1], e[0], e[1] + 0.25, e[2])) continue; if (this.goto(c.x, c.z, c.y)) { if (this.cov) this.cov.who = null; this.cov = c; c.who = this; return true; } } return false;
   }
   // where to stand for shooting from a wall: over a low one, or one step out from a tall one

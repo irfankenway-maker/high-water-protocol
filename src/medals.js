@@ -6,6 +6,8 @@ export const MEDALS = [
   ['signs', 'Signed off', 'Drop two great signs on the Ferryman in one fight', (s) => s.signs >= 2],
   ['port', 'Rice for everyone', 'Win the fight for Pasir Quay', (s, r) => r.won && r.mission === 'port'],
   ['boxes', 'Free delivery', 'Drop 3 boxes on the Hauler in one fight', (s) => s.boxes >= 3],
+  ['gates', 'High water', 'Open the gates of the Barrage', (s, r) => r.won && r.mission === 'marina'],
+  ['swept', 'Swept away', 'Let the flood channels take 6 soldiers in one fight', (s) => s.swept >= 6],
   ['place', 'Light in the dark', 'Take a place in the city war', (s, r) => r.won && r.war && r.kind !== 'defend' && r.kind !== 'stand'],
   ['chief', 'Chain of command', 'Stop 5 commanders in the city war', (s, r) => r.chiefs >= 5],
   ['held', 'High ground', 'Hold all six places at once', (s, r) => r.owned >= 6],

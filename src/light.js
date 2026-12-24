@@ -5,6 +5,7 @@ export const SUNS = {
   stack: { dir: dir(0.72, 0.27, 0.64), col: [1, 0.5, 0.25], power: 5, dusk: 1 },
   lantern: { dir: dir(-0.8, 0.34, 0.3), col: [1, 0.56, 0.34], power: 4.4, dusk: 1 },
   port: { dir: dir(0.74, 0.4, 0.5), col: [1, 0.72, 0.46], power: 4.8, dusk: 0.45 },
+  marina: { dir: dir(-0.5, 0.46, 0.74), col: [1, 0.78, 0.5], power: 5, dusk: 0.15 },
   moon: { dir: dir(-0.34, 0.62, 0.7), col: [0.45, 0.62, 1], power: 1.7, dusk: 0 },
   base: { dir: dir(0.2, 0.95, 0.24), col: [0, 0, 0], power: 0, dusk: 0, inside: 1 },
 };
