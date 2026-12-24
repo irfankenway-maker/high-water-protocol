@@ -144,3 +144,7 @@ footer { flex: none; display: flex; flex-wrap: wrap; gap: 12px; margin-top: clam
 
 /* at the command post only the things you need there are shown */
 #hud.calm .pals, #hud.calm .gads, #hud.calm .goal small, #hud.calm .gauge, #touch.calm [data-b=g1], #touch.calm [data-b=g2], #touch.calm [data-b=heal], #touch.calm [data-b=squad] { visibility: hidden; }
+#hud.safe .gun, #touch.safe [data-b=fire], #touch.safe [data-b=aim], #touch.safe [data-b=reload], #touch.safe [data-b=swap], #touch.safe [data-b=cover] { visibility: hidden; }
+/* the ammo corner stays readable on bright ground */
+.gun::before { content: ''; position: absolute; z-index: -1; inset: -2.6em -2em -2em -5em; background: radial-gradient(closest-side at 62% 58%, rgba(6, 18, 22, .5), rgba(6, 18, 22, 0)); pointer-events: none; }
+@media (max-height: 500px) { .s-deploy .pg { max-width: 58vw; } .s-deploy .body { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 22px; } }

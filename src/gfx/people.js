@@ -1,5 +1,6 @@
 // People: loads bodies, clothes and motion capture, and moves each person: walking, aiming, giving up and falling.
 import * as THREE from 'three';
+import { MeshoptSimplifier as Simple } from 'meshoptimizer/meshopt_simplifier.module.js';
 import { named } from '../files.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 const TYPE = { i2: Int16Array, u2: Uint16Array, i1: Int8Array, u1: Uint8Array };
@@ -14,7 +15,7 @@ const smooth = (t) => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.max(a, Math
 export class Cast {
   // guns: whose pictures are needed first. The others come when somebody looks at them.
   async load(stage, base, progress = () => {}, guns = []) {
-    this.stage = stage; this.base = base; this.late = new Map(); this.held = new Map(); const pics = [...new Set(guns)], files = pics.flatMap((k) => [`tex/${k}.col.ktx2`, `tex/${k}.nor.ktx2`]); let got = 0; const one = (p) => p.then((r) => { progress(++got / (files.length + 2)); return r; });
+    await Simple.ready; this.stage = stage; this.base = base; this.late = new Map(); this.held = new Map(); const pics = [...new Set(guns)], files = pics.flatMap((k) => [`tex/${k}.col.ktx2`, `tex/${k}.nor.ktx2`]); let got = 0; const one = (p) => p.then((r) => { progress(++got / (files.length + 2)); return r; });
     const [J, buf, ...T] = await Promise.all([one(fetch(base + named('data/people.json')).then((r) => r.json())), one(fetch(base + named('data/people.bin')).then((r) => r.arrayBuffer())), ...files.map((f) => one(stage.ktx.loadAsync(base + named(f))))]);
     T.forEach((t, i) => this.ready(t, i % 2));
     this.tex = {}; pics.forEach((k, i) => (this.tex[k] = [T[i * 2], T[i * 2 + 1]])); this.J = J; this.buf = buf; this.geos = {}; J.bones.forEach((n, i) => (B[n] = i)); this.n = J.bones.length; this.par = J.parent; this.clips = {};
@@ -29,6 +30,10 @@ export class Cast {
     if (e.b !== undefined) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(b, e.b, e.n * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(b, e.w, e.n * 4), 4, true)); }
     if (e.m !== undefined) g.setAttribute('aMat', new THREE.BufferAttribute(new Uint8Array(b, e.m, e.n * 4), 4)); if (e.t !== undefined) g.setAttribute('aTint', new THREE.BufferAttribute(new Uint8Array(b, e.t, e.n * 4), 4, true));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, e.i[0], e.i[1]), 1)); g.computeBoundingSphere(); g.userData.keep = 1; return (this.geos[k] = g);
+  }
+  // The same shape with far fewer triangles, for people further away. It shares every corner with the full one.
+  lite(k) {
+    const f = this.geo(k), e = this.J.mesh[k]; if (f.userData.lite) return f.userData.lite; const P = f.getAttribute('position').array, I = new Uint32Array(f.index.array), [L] = e.n > 1500 ? Simple.simplify(I, P, 3, Math.round((I.length * 0.24) / 3) * 3, 0.03) : [I]; const g = new THREE.BufferGeometry(); for (const n in f.attributes) g.setAttribute(n, f.attributes[n]); g.setIndex(new THREE.BufferAttribute(new Uint16Array(L), 1)); g.computeBoundingSphere(); g.userData.keep = 1; return (f.userData.lite = g);
   }
   ready(t, flat) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = Math.min(8, this.stage.r.capabilities.getMaxAnisotropy()); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.colorSpace = flat ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.needsUpdate = true; this.stage.r.initTexture(t); return t; }
   // o: cut (hair and straps, seen from both sides), gun
@@ -63,6 +68,11 @@ export class Body {
   // Puts a gun together from its parts and hands it over.
   arm(k) {
     if (this.gm) this.g.remove(this.gm); this.gun = k; const A = ARMS[k], g = (this.gm = new THREE.Group()); g.matrixAutoUpdate = false; this.bits = {}; for (const [q, pic, z = 0, y = 0] of A.parts) { const m = new THREE.Mesh(this.c.geo(q), (this.gmat = this.gmat || {})[pic] || (this.gmat[pic] = this.c.picture(pic, { uTone: { value: new V3(...(A.tone || [1, 1, 1])) }, uHot: this.hot }, { gun: 1, key: 'gun' }))); m.position.set(0, y, z); m.frustumCulled = false; m.castShadow = q.endsWith('body') || q === 'rifle'; m.receiveShadow = true; g.add(m); this.bits[q.split('.')[1] || 'body'] = m; } if (A.size) for (const m of g.children) { m.scale.setScalar(A.size); m.position.multiplyScalar(A.size); } A.extra?.(g, this.c.stage); this.g.add(g); this.gq = new Q4(); this.gp = new V3();
+  }
+  // Soldiers: d is how far the camera is. Fewer triangles from 15 m on, no shadow from 30 m on. Off the screen they are not drawn.
+  far(d) {
+    if (!this.ball) { this.ball = new THREE.Sphere(new V3(), 1.7); for (const m of this.mesh) { m.boundingSphere = this.ball; m.frustumCulled = true; } for (const m of this.gm?.children || []) m.frustumCulled = true; } this.ball.center.setFromMatrixPosition(this.bones[0].matrixWorld);
+    const l = d > (this.l ? 13.5 : 15) ? 1 : 0, s = d < 30; if (l !== this.l) { this.l = l; this.mesh.forEach((m, i) => (m.geometry = l ? this.c.lite(this.look + i) : this.c.geo(this.look + i))); this.mesh[1].visible = !l || d < 22; } if (s !== this.sh) { this.sh = s; this.mesh[0].castShadow = s; for (const m of this.gm?.children || []) m.castShadow = s; } return s;
   }
   play(k, s = 1, rate = 5) { if (this.cur.k === k) { this.cur.s = s; return; } this.old = this.cur; this.cur = { k, t: this.c.clips[k].loop && this.c.clips[this.old.k].loop && this.c.clips[k].v && this.c.clips[this.old.k].v ? (this.old.t / this.c.clips[this.old.k].n) * this.c.clips[k].n : 0, s }; this.fade = 0; this.rate = rate; }
   sample(L, w, first) {

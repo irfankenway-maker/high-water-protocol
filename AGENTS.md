@@ -5,10 +5,14 @@ Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to produc
 ## Release
 1. Raise `version` in `package.json` and `package-lock.json`, or nobody gets the update notice.
 2. `npm test`, `npm run build`, then `npx vite preview` and `node scripts/check.mjs` (pretend thumbs, controller, Free Play, reset, update notice), and `node scripts/flash.mjs URL blank|range|still0|still1|still2` (black frames, broken colours, flickering surfaces).
-   Never resize the canvas after drawing: it empties the screen (`resharp`, `resized` in `src/game.js`).
+   `node scripts/flash.mjs URL still0 stack|base` for the other places.
+  Never resize the canvas after drawing: it empties the screen (`resharp`, `resized` in `src/game.js`).
 3. The owner's rule for every update: a very picky reviewer looks at it first, it is improved again, and only then it goes live. Reply with screenshots.
 
 ## Where things are
+- `src/sim/missions.js` the missions as data (parts, who comes when, story); `src/maps.js` every place: `src/level.js` the block, `src/maps/stack.js` Car Park 9, `src/maps/base.js` the command post (a mission that is `calm`). Each place has a drawing file in `src/gfx/` and its own light: `node tools/bake.mjs stack|base` after moving walls or lamps.
+- `src/sim/lines.js` everything that is said; `src/talk.js` who speaks when (a queue in game time); `tools/voices.py FOLDER [speakers]` records the lines with the free Kokoro voices into `public/audio/voices.*`.
+- `src/sim/guns.js` guns and the four gadgets (any two are carried).
 - `src/level.js` the block, as solids with colours and patterns; `src/world.js` walls, floors, cover places, paths, breaking.
 - `src/sim/` the fight, without drawing: `sim.js` (steps, gadgets, score, coming back), `player.js`, `foes.js`, `guns.js`. It tells the outside what happens with `sim.ev(kind, {...})`; `view.js`, `hud.js` and `audio.js` listen.
 - `src/gear.js` finds, sets, talents, comparing (no drawing, no saving); `src/looks.js` what an agent can look like; `src/sim/mate.js` your two squadmates; `src/gfx/agent.js` and `src/gfx/gearup.js` build agents and cut their gear to the body; `tools/agent.py` made the bodies from MakeHuman.
@@ -21,7 +25,7 @@ x east, z south, y up. Water is at 0, dry ground 0.35, void deck 0.5, first corr
 
 ## Looking and testing
 - `node scripts/play.mjs plan.json [desk|phone|pad] [url]` steps the real game and takes pictures; `node scripts/look.mjs` for the place alone.
-- `node tests/bot.mjs SEEDS SKILL LEVEL THREAT` lets a pretend player fight without drawing (add `squad`); `node tests/bot.mjs career 6 0.7 squad 1` plays threat after threat, wearing the best finds. Skill 0.6 should win on Agent, and with a few falls on Veteran and at threat 6.
+- `node tests/bot.mjs SEEDS SKILL LEVEL THREAT` lets a pretend player fight without drawing (add `squad`, then a mission id such as `stack`); `node tests/bot.mjs career 6 0.7 squad 1` plays threat after threat, wearing the best finds. Skill 0.6 should win on Agent, and with a few falls on Veteran and at threat 6.
 
 ## What the owner wants
 Real 3D, believable shapes slightly stylised, smooth on the phone. Heavy guns that are easy to control. No high ringing sounds. Menus hold still. Plain words. Own names only, nothing from other games. No generated songs without asking.
