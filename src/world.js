@@ -63,5 +63,5 @@ export class World {
   damage(b, n) { if (!b.hp || b.gone) return false; b.hp -= n; if (b.hp > 0) return false; b.gone = true; this.plan(Math.floor((b.x0 - EDGE.x0) / CELL) - 2, Math.floor((b.z0 - EDGE.z0) / CELL) - 2, Math.ceil((b.x1 - EDGE.x0) / CELL) + 2, Math.ceil((b.z1 - EDGE.z0) / CELL) + 2); this.stale = true; return true; }
   // Puts everything that broke back.
   mend() { let n = 0; for (const b of this.b) if (b.hp && (b.gone || b.hp < b.full)) { if (b.gone) n++; b.gone = false; b.hp = b.full; } if (n) { this.plan(0, 0, NX - 1, NZ - 1); this.covers(); } }
-  wet(x, z, y) { return y < 0.05 && this.ground(x, z, y + 0.1) <= WET + 0.05; }
+  wet(x, z, y) { return !(this.low > 0.12) && y < 0.05 && this.ground(x, z, y + 0.1) <= WET + 0.05; }
 }
