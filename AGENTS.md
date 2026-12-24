@@ -4,7 +4,8 @@ Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to produc
 
 ## Release
 1. Raise `version` in `package.json` and `package-lock.json`, or nobody gets the update notice.
-2. `npm test`, `npm run build`, then `npx vite preview` and `node scripts/check.mjs` (pretend thumbs, controller, Free Play, reset, update notice).
+2. `npm test`, `npm run build`, then `npx vite preview` and `node scripts/check.mjs` (pretend thumbs, controller, Free Play, reset, update notice), and `node scripts/flash.mjs URL blank|range|still0|still1|still2` (black frames, broken colours, flickering surfaces).
+   Never resize the canvas after drawing: it empties the screen (`resharp`, `resized` in `src/game.js`).
 3. The owner's rule for every update: a very picky reviewer looks at it first, it is improved again, and only then it goes live. Reply with screenshots.
 
 ## Where things are
