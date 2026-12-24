@@ -5,7 +5,7 @@ const S = 2, W = Math.ceil((EDGE.x1 - EDGE.x0) / S) + 1, D = Math.ceil((EDGE.z1 
 export const CELL = 0.5, NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL), NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL), N = NX * NZ;
 export const HIGH = UP - 0.6;
 export class World {
-  constructor(L) { this.L = L; this.b = L.solids; for (const b of this.b) { b.full = b.hp || 0; b.gone = false; } this.grid = Array.from({ length: W * D }, () => []); for (const b of this.b) this.cells(b, (g) => g.push(b)); this.stamp = 0; this.mark = new Int32Array(this.b.length); this.G = new Float32Array(N * 2); this.plan(0, 0, NX - 1, NZ - 1); this.trim(); }
+  constructor(L) { this.L = L; this.b = L.solids; for (const b of this.b) { b.full = b.hp || 0; b.gone = !!b.later; } this.grid = Array.from({ length: W * D }, () => []); for (const b of this.b) this.cells(b, (g) => g.push(b)); this.stamp = 0; this.mark = new Int32Array(this.b.length); this.G = new Float32Array(N * 2); this.plan(0, 0, NX - 1, NZ - 1); this.trim(); }
   // Squares nobody can walk to (on top of a bus, under a ramp) do not count.
   trim() { const s = this.stand(this.L.start.x, this.L.start.z, 0); if (s < 0) return; const seen = new Uint8Array(N * 2), Q = [s]; seen[s] = 1; for (let i = 0; i < Q.length; i++) this.out(Q[i], (m) => { if (!seen[m]) { seen[m] = 1; Q.push(m); } }); this.lost = seen; for (let i = 0; i < N * 2; i++) if (!seen[i]) this.G[i] = -9; }
   cells(b, fn) { const x0 = clamp(Math.floor((b.x0 - EDGE.x0) / S), 0, W - 1), x1 = clamp(Math.floor((b.x1 - EDGE.x0) / S), 0, W - 1), z0 = clamp(Math.floor((b.z0 - EDGE.z0) / S), 0, D - 1), z1 = clamp(Math.floor((b.z1 - EDGE.z0) / S), 0, D - 1); for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) fn(this.grid[z * W + x]); }
@@ -64,7 +64,7 @@ export class World {
   // Something breaks: the way through opens. Returns true when it goes.
   damage(b, n) { if (!b.hp || b.gone) return false; b.hp -= n; if (b.hp > 0) return false; b.gone = true; this.plan(Math.floor((b.x0 - EDGE.x0) / CELL) - 2, Math.floor((b.z0 - EDGE.z0) / CELL) - 2, Math.ceil((b.x1 - EDGE.x0) / CELL) + 2, Math.ceil((b.z1 - EDGE.z0) / CELL) + 2); this.stale = true; return true; }
   // Puts everything that broke back.
-  mend() { let n = 0; for (const b of this.b) if (b.hp && (b.gone || b.hp < b.full)) { if (b.gone) n++; b.gone = false; b.hp = b.full; } if (n) { this.plan(0, 0, NX - 1, NZ - 1); this.trim(); this.covers(); } }
+  mend() { let n = 0; for (const b of this.b) if (b.later) { if (!b.gone) n++; b.gone = true; } else if (b.hp && (b.gone || b.hp < b.full)) { if (b.gone) n++; b.gone = false; b.hp = b.full; } if (n) { this.plan(0, 0, NX - 1, NZ - 1); this.trim(); this.covers(); } }
   // Water over the feet: the flood stands at 0, lower while pumps run, higher when the tide comes in.
   wet(x, z, y) { const top = -(this.low || 0); return y < top + 0.05 && this.ground(x, z, y + 0.1) < top - 0.08; }
 }

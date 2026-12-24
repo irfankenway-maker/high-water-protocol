@@ -60,7 +60,7 @@ export class Stage {
         float side = 1. - smoothstep(.35, .7, abs(gn.y));
         // the flood's high mark, slowly drying: dark below, a pale crust at the line, green near today's water
         float edge = 2.05 + (nz.r - .5) * .22 + (nz.g - .5) * .06; float under = smoothstep(edge + .03, edge - .05, vWp.y) * step(-1., vWp.y) * (1. - uInside); float l1 = (vWp.y - edge) / .035, l2 = (vWp.y - edge + .34 + nz.b * .1) / .025, l3 = (vWp.y - edge + .8) / .03, line = exp(-l1 * l1) + .5 * exp(-l2 * l2) + .35 * exp(-l3 * l3);
-        vec3 mud = mix(vec3(.50, .43, .31), vec3(.40, .44, .27), nz.b); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mud * 1.25, under * (.55 + .4 * nz.g) * side); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .57, .45), clamp(line, 0., 1.) * (1. - uInside) * side * .3 * smoothstep(1., 6., length(vWp - cameraPosition)) * (.5 + nz.g));
+        vec3 mud = mix(vec3(.50, .43, .31), vec3(.40, .44, .27), nz.b); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mud * 1.25, under * (.55 + .4 * nz.g) * side); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .57, .45), clamp(line, 0., 1.) * (1. - uInside) * side * .3 * smoothstep(.4, .62, texture2D(uNoise, vec2((vWp.x - vWp.z) * .05, .37)).b) * smoothstep(1., 6., length(vWp - cameraPosition)) * (.5 + nz.g));
         float moss = smoothstep(.62, .0, vWp.y + (nz.r - .5) * .7) * side * .85; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .15, .05) * (.5 + nz.g), moss);
         float drip = smoothstep(.56, .78, texture2D(uNoise, vec2((vWp.x + vWp.z) * .5, vWp.y * .025)).g) * side; diffuseColor.rgb *= 1. - drip * .32;
         // floors: silt, damp patches, darker beside what stands there

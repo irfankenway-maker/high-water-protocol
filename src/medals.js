@@ -4,6 +4,8 @@ export const MEDALS = [
   ['mast', 'Radio silence', 'Bring down the mast on Car Park 9', (s, r) => r.won && r.mission === 'stack'],
   ['lantern', 'Lanterns lit', 'Win the fight for Lantern Street', (s, r) => r.won && r.mission === 'lantern'],
   ['signs', 'Signed off', 'Drop two great signs on the Ferryman in one fight', (s) => s.signs >= 2],
+  ['port', 'Rice for everyone', 'Win the fight for Pasir Quay', (s, r) => r.won && r.mission === 'port'],
+  ['boxes', 'Free delivery', 'Drop 3 boxes on the Hauler in one fight', (s) => s.boxes >= 3],
   ['place', 'Light in the dark', 'Take a place in the city war', (s, r) => r.won && r.war && r.kind !== 'defend' && r.kind !== 'stand'],
   ['chief', 'Chain of command', 'Stop 5 commanders in the city war', (s, r) => r.chiefs >= 5],
   ['held', 'High ground', 'Hold all six places at once', (s, r) => r.owned >= 6],

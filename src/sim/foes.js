@@ -21,6 +21,8 @@ export const KINDS = {
   diver: { name: 'Diver', hp: 50000, plates: {}, near: 1.6, far: 5, walk: 3.4, run: 6.4, dmg: 26, rpm: 85, burst: [2, 2], gap: [1.1, 1.7], acc: 0.8, gun: 'shotgun', snd: 'shotgun', sea: 1, ai: 'rush' },
   harpoon: { name: 'Harpooner', hp: 62000, plates: {}, near: 12, far: 26, walk: 2.2, run: 4, dmg: 16, rpm: 60, burst: [1, 1], gap: [3, 4.4], acc: 0.9, gun: 'long', snd: 'harpoon', sea: 1, ai: 'hook', wind: 1.35 },
   ferry: { name: 'The Ferryman', hp: 470000, plates: { chest: 120000, head: 90000 }, near: 3, far: 14, walk: 1.75, run: 2.6, dmg: 6.5, rpm: 520, burst: [16, 24], gap: [1.2, 1.8], acc: 0.32, gun: 'lmg', snd: 'lmg', boss: 1, sea: 1 },
+  // the machine of Pasir Quay
+  hauler: { name: 'The Hauler', hp: 640000, plates: {}, near: 9, far: 17, walk: 2, run: 14, dmg: 11, rpm: 560, burst: [20, 28], gap: [1.5, 2.2], acc: 0.42, gun: 'lmg', snd: 'lmg', boss: 1 },
 };
 let uid = 1;
 export class Foe {
@@ -119,9 +121,11 @@ export class Foe {
   bullet(k) {
     if (this.ai === 'hook') return this.hook();
     const S = this.sim, m = this.tg, K = this.K, o = this.gunAt && !this.far ? this.muzzle() : this.muzzle(), c = m.chest(), d = Math.hypot(c[0] - o[0], c[1] - o[1], c[2] - o[2]); let p = K.acc * k * clamp(1.25 - d / 48, 0.35, 1) * clamp(1.15 - m.moving * 0.085, 0.5, 1) * (1 - Math.min(0.6, this.supp * 0.4)); if (this.ai === 'sniper') p = m.moving > 4.5 ? 0.35 : 0.95; else if (S.t - m.hurtAt > 4 && S.t - this.seenAt < 0.4 && this.done === 0) p *= 0.6; const hit = Math.random() < p, s = hit ? 0 : 0.45 + Math.random() * 0.7, a = Math.random() * 6.283, T = [c[0] + Math.sin(a) * s, c[1] + 0.15 + Math.cos(a) * s * 0.6, c[2] + Math.sin(a * 2.3) * s], v = [T[0] - o[0], T[1] - o[1], T[2] - o[2]], l = Math.hypot(...v); v[0] /= l; v[1] /= l; v[2] /= l;
-    let t = this.w.ray(...o, ...v, 90), b = this.w.hit, n = this.w.n, end; if (hit && t > l - 0.35) { end = T; m.hurt(K.dmg * (S.M.twist === 'lean' ? 1.3 : 1) * (0.85 + Math.random() * 0.3) * (1 + (S.threat - 1) * 0.09), [this.x, this.y, this.z], { big: this.ai === 'sniper' }); } else { if (t === Infinity) t = 90; else { const P = [o[0] + v[0] * t, o[1] + v[1] * t, o[2] + v[2] * t]; S.strike({ b, p: P, n, d: t }, v, 2600 * (this.ai === 'sniper' ? 6 : 1)); } end = [o[0] + v[0] * t, o[1] + v[1] * t, o[2] + v[2] * t]; }
+    let t = this.w.ray(...o, ...v, 90), b = this.w.hit, n = this.w.n, end; if (hit && t > l - 0.35) { end = T; m.hurt(K.dmg * (S.M.twist === 'lean' ? 1.3 : 1) * (0.85 + Math.random() * 0.3) * (1 + (S.threat - 1) * 0.09), [this.x, this.y, this.z], { big: this.ai === 'sniper' }); } else { if (t === Infinity) t = 90; else { const P = [o[0] + v[0] * t, o[1] + v[1] * t, o[2] + v[2] * t]; S.strike({ b, p: P, n, d: t }, v, 2600 * (this.ai === 'sniper' || this.big ? 6 : 1)); } end = [o[0] + v[0] * t, o[1] + v[1] * t, o[2] + v[2] * t]; }
     for (const g of S.kit) if (g.k === 'turret' && Math.random() < 0.06) g.hp -= K.dmg; S.ev('shot', { f: this, k: K.snd, from: o, ends: [end], miss: !hit });
   }
+  // Where a helper's gun should point.
+  target3() { return [this.x, this.y + this.h + (this.low > 0.5 ? 0.85 : 1.2), this.z]; }
   // ---- being shot. A handful of simple shapes that follow the pose
   hitBy(o, d, max) {
     const L = this.low, big = this.K.boss ? 1.22 : 1, f = [Math.sin(this.yaw), Math.cos(this.yaw)], hy = this.y + lerp(1.64, 1.12, L) * (big > 1 ? 1.1 : 1), ty = this.y + lerp(1.18, 0.78, L) * (big > 1 ? 1.08 : 1), ly = this.y + lerp(0.5, 0.32, L), fx = f[0] * lerp(0.04, 0.12, L), fz = f[1] * lerp(0.04, 0.12, L); let best = null;

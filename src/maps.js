@@ -2,6 +2,7 @@
 import { block } from './level.js';
 import { stack } from './maps/stack.js';
 import { lantern } from './maps/lantern.js';
+import { port } from './maps/port.js';
 import { base } from './maps/base.js';
-const ALL = { block, stack, lantern, base };
+const ALL = { block, stack, lantern, port, base };
 export const build = (id = 'block') => ALL[id]();

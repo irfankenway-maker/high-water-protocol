@@ -1,5 +1,5 @@
 // Everything that is said, with who says it. tools/voices.py records each line; the key is also the name of the recording.
-// Speakers: ops (the woman on the radio), mei, dev, rask, voss, the five commanders of the city war, the Ferryman, the raiders r1 and r2, and the soldiers s1 to s3.
+// Speakers: ops (the woman on the radio), mei, dev, rask, voss, the five commanders of the city war, the Ferryman, yard (the port's own loudspeaker), the raiders r1 and r2, and the soldiers s1 to s3.
 export const VOICE = {
   // Ops, at the start of each part
   'block.0': ['ops', 'Start that pump and the whole estate drains. Corvane keeps it off.'],
@@ -20,6 +20,15 @@ export const VOICE = {
   'lantern.3': ['ops', 'Three years of medicine, upstairs in the medicine hall. Our people are packing. Hold the roof.'],
   'lantern.4': ['ops', 'Somebody big is walking up the road with an anchor on his back. They call him the Ferryman.'],
   'lantern.won': ['ops', 'Lantern Street has light, medicine and dry floors. Good work, agent.'],
+  'port.0': ['ops', 'Pasir Quay. There is a ship in there with enough rice for a third of the city. Corvane sells it by the cup.'],
+  'port.1': ['ops', 'The yard still runs by itself. Boxes hang over that lane on old cables. Do with that what you like.'],
+  'port.2': ['ops', 'I can move the rice if you wake two of the cranes. The switch boxes are yellow.'],
+  'port.3': ['ops', 'Cranes are moving. Stay on deck and keep them busy. Our boats are on the far side.'],
+  'port.4': ['ops', 'Something just started its engines at the end of the lane. Nobody is driving it.'],
+  'port.won': ['ops', 'The boats are away, and that thing is scrap. Tonight there is rice in every block. Come home and eat.'],
+  crane1: ['ops', 'One crane awake. The other box is across the yard.'], boxes: ['ops', 'It’s too thick to shoot through. Drop a box on its back, or let it run and hit the coolers when they open.'], vents: ['ops', 'Coolers are open. Now, before they close.'],
+  'hauler.in': ['yard', 'Attention. Unregistered person in the carrier lane.'], 'hauler.trick': ['yard', 'Stand clear. Carrier moving.'], 'hauler.call': ['yard', 'Damage detected. Security to the lane.'], 'hauler.die': ['yard', 'Carrier one, out of service. Have a safe day.'],
+  'base.mei.6': ['mei', 'I had two bowls yesterday. I had forgotten what full feels like.'], 'base.dev.5': ['dev', 'That carrier was a lovely machine. I kept one of its bolts.'],
   gate1: ['ops', 'One gate shut. Find the other.'], surge: ['ops', 'Water’s coming in. Get up, off the road.'], chains: ['ops', 'Those chains stop everything. He stands under the big signs to throw. That’s when you shoot one down.'],
   'ferry.in': ['ferry', 'Everybody pays to cross. You too.'], 'ferry.trick': ['ferry', 'Come here.'], 'ferry.call': ['ferry', 'Up, all of you. Out of the water!'], 'ferry.die': ['ferry', 'The tide always comes back.'],
   'base.mei.5': ['mei', 'Lantern Street is lit every night now. You can see it from the roof.'], 'base.dev.4': ['dev', 'The medicine you got out filled two rooms. Two rooms.'],

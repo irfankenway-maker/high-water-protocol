@@ -13,7 +13,9 @@ A third-person cover shooter in a flooded Singapore. A private army has taken bl
 
 - A city war over six places: take them, raid their stores, hunt five kinds of commander, by day, night and storm. They come back for what you hold.
 
-This is stage 4: the first district with two missions, a command post and the city war.
+- Three districts and a command post: the estate, Lantern Street and Pasir Quay, each with its own captain and its own way to bring them down. Three specialties with their own weapons.
+
+This is stage 5: the districts beyond the first estate.
 
 ## Run it
 

@@ -1,7 +1,7 @@
 {
   "name": "high-water-protocol",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Take a flooded Singapore back, wall by wall. A third-person cover shooter.",
   "type": "module",
   "scripts": {

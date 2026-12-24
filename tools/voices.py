@@ -18,6 +18,7 @@ WHO = {
     'rask': ('am_onyx', 1.0, 'en-us', DEEP.format(p=.9, t=1.08)), 'voss': ('bm_george', 1.0, 'en-gb', DEEP.format(p=.94, t=1.04)),
     'wall': ('am_onyx', .98, 'en-us', DEEP.format(p=.84, t=1.12)), 'mortar': ('bm_lewis', 1.02, 'en-gb', DEEP.format(p=.93, t=1.05)), 'keeper': ('bm_daniel', 1.08, 'en-gb', DEEP.format(p=1.0, t=1.02)), 'hawk': ({'bm_fable': .6, 'bm_george': .4}, .94, 'en-gb', DEEP.format(p=.96, t=1.0)), 'blade': ('am_fenrir', 1.16, 'en-us', DEEP.format(p=.98, t=1.06)),
     'ferry': ({'am_onyx': .5, 'bm_lewis': .5}, .9, 'en-gb', DEEP.format(p=.8, t=1.14)), 'r1': ('am_puck', 1.2, 'en-us', SEA), 'r2': ({'bm_daniel': .6, 'am_adam': .4}, 1.18, 'en-gb', SEA),
+    'yard': ('af_sarah', .96, 'en-us', 'highpass=f=420,lowpass=f=3000,acompressor=threshold=-26dB:ratio=6:makeup=7,aecho=0.8:0.6:90|180:0.35|0.18,asoftclip=type=tanh,loudnorm=I=-17:TP=-2'),
     's1': ('am_eric', 1.22, 'en-us', MASK), 's2': ({'am_fenrir': .6, 'am_onyx': .4}, 1.2, 'en-us', MASK),
 }
 def voice(v):

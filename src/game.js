@@ -27,7 +27,7 @@ import { rank, SPECS } from './sim/specs.js';
 const PICS = ['s1', 's2', 's3', 'a5', 'a10', 'falk41', 'auto12', 'battle', 'falk7', 'enemy', 'carbine', 'pistol'], IDLE = { mx: 0, my: 0, swap: 0 };
 const PHONE = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 // Where your agent stands behind the menus, in each place: x, z and how high to look.
-const STAND = { block: [-12.5, 27.6], stack: [-41.4, 28.9], lantern: [-43.4, 10.4], base: [-13.4, 12.6] };
+const STAND = { block: [-12.5, 27.6], stack: [-41.4, 28.9], lantern: [-43.4, 10.4], port: [-40.6, 21.2], base: [-13.4, 12.6] };
 export class Game {
   constructor() { this.mode = 'load'; this.save = save; this.pace = new Pace(); this.sound = new Sound(); this.last = 0; this.ms = 16; this.now = 0; }
   level() { const q = save.set.quality; return q === 'low' ? 0 : q === 'mid' ? 1 : q === 'high' ? 2 : PHONE || window.deck ? 1 : 2; }
