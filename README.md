@@ -8,7 +8,10 @@ A third-person cover shooter in a flooded Singapore. A private army has taken bl
 - Stalls, crates and glass break. Pillars, cars and concrete hold.
 - Three difficulties, threat levels that keep rising, medals, and Free Play.
 
-This is stage 1: one block, one fight.
+- Finds in four rarities, six sets, talents and nine items there is only one of. The game says what is better, and why.
+- An agent you make yourself, and two squadmates who fight, heal, take orders and get you up.
+
+This is stage 2: one block, one fight, and everything you can wear in it.
 
 ## Run it
 
