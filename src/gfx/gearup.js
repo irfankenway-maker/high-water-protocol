@@ -1,7 +1,7 @@
 // What an agent wears over the clothes. Everything is cut to fit: the shapes follow slices through this person's own body, and bend with it.
 import * as THREE from 'three';
 import { Shape } from './shape.js';
-import { P } from '../level.js';
+import { P } from '../plan.js';
 import { SETS, RARE } from '../gear.js';
 import { B } from './people.js';
 // Colours worn in: a little darker and greyer than the ones in the menus.

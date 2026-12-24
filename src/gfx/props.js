@@ -1,5 +1,5 @@
 // What each solid of the level looks like. Every function draws into a Shape, around the solid's own box.
-import { P, C, DRY, DECK, WET, UP } from '../level.js';
+import { P, C, DRY, DECK, WET, UP } from '../plan.js';
 import { rng } from '../util.js';
 const mid = (b) => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
 export function bags(S, b, r) { const lx = b.x1 - b.x0 > b.z1 - b.z0, L = lx ? b.x1 - b.x0 : b.z1 - b.z0, W = lx ? b.z1 - b.z0 : b.x1 - b.x0, [cx, cz] = mid(b), H = b.y1 - b.y0, rows = 6, h = H / rows; for (let j = 0; j < rows; j++) { const k = 1 - j * 0.035, n = Math.max(1, Math.round(L / 0.52)), w = L / n, two = W > 0.6 ? 2 : 1; for (let q = 0; q < two; q++) for (let i = 0; i < n; i++) { const off = (j % 2 ? 0.25 : -0.05) * w, a = -L / 2 + (i + 0.5) * w + off * (i === 0 || i === n - 1 ? 0.3 : 1), d = (q - (two - 1) / 2) * (W / two) * k * 0.98, tone = 0.82 + r() * 0.34; S.at(cx + (lx ? a : d), b.y0 + (j + 0.5) * h, cz + (lx ? d : a), (lx ? 0 : Math.PI / 2) + r.range(-0.07, 0.07), 0, r.range(-0.04, 0.04)); S.tone = tone; S.box(-w * 0.54, w * 0.54, -h * 0.6, h * 0.6, -W / two / 2 * 1.04, W / two / 2 * 1.04, C.sand, P.sand, { bev: h * 0.42 }); } } S.tone = 1; S.world(); }

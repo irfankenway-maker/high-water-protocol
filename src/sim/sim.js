@@ -27,7 +27,7 @@ export class Sim {
   // Standing at the right place and holding Use. True once, when it is done.
   hold(dt, near, what) { this.near = near; this.nearT = what; if (near && this.use) { this.useK = (this.useK || 0) + dt; if (this.useK > 1.4) { this.useK = 0; this.near = false; return true; } } else this.useK = 0; return false; }
   // The one who ends the fight. When he falls, it is over.
-  last() { const b = this.foes.find((f) => f.K.boss); this.boss = b || null; if (b?.dead && !this.over) { this.over = 'won'; this.overAt = this.t; for (const f of this.foes) if (!f.dead) f.flee = 1; this.shells = []; this.ev('won', {}); } return b; }
+  last() { const b = this.foes.find((f) => f.K.boss); this.boss = b || null; if (b && !this.told) { this.told = 1; this.ev('bossin', { f: b }); } if (b?.dead && !this.over) { this.over = 'won'; this.overAt = this.t; for (const f of this.foes) if (!f.dead) f.flee = 1; this.shells = []; this.ev('won', {}); } return b; }
   // Mortar shells on the place where you are and where you are going.
   salvo(f) { const m = this.me, L = [[m.x, m.z], [m.x + m.vx * 0.9 + this.r.range(-1.5, 1.5), m.z + m.vz * 0.9 + this.r.range(-1.5, 1.5)], [m.x + this.r.range(-4.5, 4.5), m.z + this.r.range(-4.5, 4.5)]]; if (this.threat > 3) L.push([m.x + this.r.range(-5, 5), m.z + this.r.range(-5, 5)]); L.forEach(([x, z], i) => { const y = this.w.ground(x, z, m.y + 0.8); if (y > -1) this.shells.push({ x, z, y, t: -i * 0.32, T: 1.9 }); }); this.ev('salvo', { f }); }
   lose() { this.over = 'lost'; this.overAt = this.t; this.ev('lost', {}); }

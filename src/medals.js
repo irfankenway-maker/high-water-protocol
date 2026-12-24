@@ -1,6 +1,7 @@
 // Things to aim for. Each one is checked when a fight ends.
 export const MEDALS = [
-  ['first', 'First pump', 'Win the fight for block 217', (s, r) => r.won],
+  ['first', 'First pump', 'Win the fight for block 217', (s, r) => r.won && r.mission !== 'stack'],
+  ['mast', 'Radio silence', 'Bring down the mast on Car Park 9', (s, r) => r.won && r.mission === 'stack'],
   ['plates', 'Plate breaker', 'Crack 25 armour plates in one fight', (s) => s.plates >= 25],
   ['flank', 'From the side', 'Catch 8 soldiers from the side in one fight', (s) => s.flank >= 8],
   ['heads', 'Clear eye', 'Land 40 hits to the head in one fight', (s) => s.heads >= 40],

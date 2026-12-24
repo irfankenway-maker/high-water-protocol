@@ -1,7 +1,7 @@
 // Muzzle fire, tracers, sparks, smoke, splashes, flying pieces, bullet holes, blasts and electric arcs.
 import * as THREE from 'three';
 import { Shape } from './shape.js';
-import { P } from '../level.js';
+import { P } from '../plan.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, m4 = new M4(), q4 = new Q4(), a = new V3(), b = new V3(), UP = new V3(0, 1, 0), R = Math.random, sp = (n) => (R() - 0.5) * 2 * n;
 const COL = { stone: [0.62, 0.58, 0.5], wood: [0.5, 0.35, 0.2], metal: [0.4, 0.4, 0.4], sand: [0.62, 0.52, 0.36], tile: [0.7, 0.6, 0.55], glass: [0.8, 0.95, 0.97] };
 export class FX {

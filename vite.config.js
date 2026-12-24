@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, renameSync, statSync } from 'node:fs';
 const VERSION = process.env.HWP_VERSION || JSON.parse(readFileSync('package.json', 'utf8')).version;
 // Writes sw.js. The program itself is kept per version; the big models, surfaces and sounds have a print of their contents in their names, so an update downloads only the ones that changed and never mixes old with new.
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(d + '/' + f).isDirectory() ? walk(d + '/' + f) : [d + '/' + f]));
-const NAMES = Object.fromEntries(['public/tex', 'public/data', 'public/audio'].flatMap(walk).sort().map((f) => [f.slice(7), f.slice(7).replace(/(\.[a-z0-9]+)$/, `.${createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8)}$1`)]));
+const NAMES = Object.fromEntries(['public/tex', 'public/data', 'public/audio', 'public/pics'].flatMap(walk).sort().map((f) => [f.slice(7), f.slice(7).replace(/(\.[a-z0-9]+)$/, `.${createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8)}$1`)]));
 const sw = () => ({
   name: 'sw', apply: 'build', closeBundle() { for (const [a, b] of Object.entries(NAMES)) renameSync('dist/' + a, 'dist/' + b); }, generateBundle(_, bundle) {
     const keep = Object.values(NAMES).concat(walk('public/basis').map((f) => f.slice(7))).map((f) => '/' + f), files = Object.keys(bundle).filter((f) => !f.endsWith('.woff') && !f.includes('basis_transcoder') && f !== 'index.html').map((f) => '/' + f).concat('/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'), h = createHash('sha1').update(VERSION); for (const f of Object.values(bundle)) h.update(f.code ?? f.source ?? '');
