@@ -1,4 +1,5 @@
 /* Paint of a Singapore canal gauge: white board, black marks, a yellow float, sea-green water. */
+@font-face { font-family: Hanzi; font-weight: 900; font-display: block; src: url('./fonts/hanzi.woff2') format('woff2'); } /* a few signs in Chinatown; Noto Serif SC, see fonts/OFL-NotoSerifSC.txt */
 :root { --ink: #0b1d22; --paper: #f1f4ea; --yel: #ffcf2e; --sea: #4fe0cb; --red: #ff5b47; --mist: #b4c6c4; --u: 1; --head: 'Saira Condensed', sans-serif; --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; color: var(--paper); font: 400 16px/1.45 Saira, sans-serif; }

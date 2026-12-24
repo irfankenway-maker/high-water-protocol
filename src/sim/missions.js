@@ -54,6 +54,44 @@ export const MISSIONS = {
       }
     },
   },
+  lantern: {
+    name: 'Lantern Street', map: 'lantern', place: 'Flooded Chinatown', text: 'Tide raiders hold the old quarter and open the flood gates when they please. Shut the gates and bring the medicine out.', won: 'The gates are shut and the medicine is on its way. Tonight the lanterns are lit for the people who live here.', done: 'Lantern Street is ours', boss: 'The Ferryman', swing: 'The Ferryman swings. Step back!',
+    subs: ['No uniforms here. These are tide raiders, and they do not know you are coming.', 'They come up out of the water. Watch the road, not only the walls.', 'When the tide comes in, get off the road or go upstairs.', 'Stay on the roof while it is packed. They will use the stairs and the bridge.', 'His chains stop bullets. Bring a great sign down on him.'], bar: 3,
+    begin(S, s, n) {
+      const Y = UP, up = (k, x, z) => S.surface(k, x, z); S.storm = Math.max(S.storm, [0, 0.02, 0.06, 0.12, 0.2][s]); S.pumping = 0;
+      if (s === 0) { for (const [k, x, z, y] of [['raider', -33.4, 5, 0], ['raider', -31.6, 17.2, DRY], ['diver', -28.6, 9.6, 0], ['raider', -25.8, 1, DRY]]) S.spawn(k, x, z, y, { calm: 1 }); if (n) S.spawn('raider', -37, 1, DRY, { calm: 1 }); S.goal = 'Enter Lantern Street'; }
+      if (s === 1) { S.goal = 'Clear the night market'; for (const [k, x, z, y] of [['raider', -13, 5, 0], ['raider', -8, 17.2, DRY], ['raider', -3, 0.8, DRY], ['harpoon', 10.9, 6, Y], ['raider', 3, 9, 0]]) S.spawn(k, x, z, y); for (let i = 0; i < n; i++) S.spawn('raider', 14, i % 2 ? 17.3 : 5, 0); S.quota = ['diver', 'diver', 'raider', 'diver', 'raider', 'diver']; S.wait = 9; }
+      if (s === 2) { S.goal = 'Shut the two flood gates'; S.cut = [0, 0]; S.turned = [0, 0]; S.tide = 0; S.tideT = 9; for (const [k, x, z, y] of [['raider', -23, -9, DRY], ['raider', -17.4, -4.6, DRY], ['raider', 37, 17.4, DRY], ['raider', 33, 17.2, DRY], ['harpoon', 30, 12, 0]]) S.spawn(k, x, z, y); for (let i = 0; i < n; i++) S.spawn('raider', i % 2 ? 26 : -12, 17.3, DRY); S.quota = ['diver', 'raider', 'diver', 'harpoon', 'raider', 'diver', 'raider']; S.wait = 11; }
+      if (s === 3) { S.goal = 'Hold the medicine hall roof'; S.mark = { x: 22, y: Y, z: 26.8 }; S.fuse = 0; S.quota = ['raider', 'diver', 'raider', 'harpoon', 'raider', 'diver', 'raider', 'diver', 'raider', 'raider', 'diver', ...Array(n).fill('raider')]; S.wait = 5; S.tide = 0; }
+      if (s === 4) { S.goal = 'Stop the Ferryman'; S.dropT = S.dropT || []; for (const b of S.L.drops) if (b.gone || b.hp < b.full) { b.gone = false; b.hp = b.full; S.ev('mended', { b }); } S.dropT = []; const b = S.spawn('ferry', 42, 9, 0); b.hookT = 7; for (const [x, z] of [[39, 5], [39, 13]]) S.spawn('raider', x, z, 0); if (n > 1) S.spawn('raider', 41, 6.5, 0); S.quota = ['diver', 'raider', 'diver', 'raider', 'diver', 'raider']; S.wait = 16; void up; }
+      if (s > 2) { S.cut = [1, 1]; S.turned = [1, 1]; } if (s < 4) S.dropT = [];
+    },
+    story(S, dt, n) {
+      const me = S.me, { stairs, relays, drops } = S.L, wells = [[-37, 6], [-28.4, 6.6], [-20.6, 9.6], [-9, 13.6], [-3, 7], [3, 13.6], [13, 9.4], [20, 13.6], [24.4, 11.8], [31.6, 6.4], [39.6, 13.2]], come = () => { const k = S.quota.shift(), D = wells.map(([x, z]) => [Math.hypot(x - me.x, z - me.z), x, z]).filter((q) => q[0] > (k === 'diver' ? 6 : 10)).sort((a, b) => a[0] - b[0]), q = D[S.r.int(0, Math.min(3, D.length - 1))]; S.surface(k, q[1], q[2]); };
+      if (S.step === 0) { if (n <= 1 && S.tm > 4) S.begin(1); }
+      else if (S.step === 1) { if (S.quota.length && n <= 5 && (S.wait -= dt) <= 0) { S.wait = 4.5; come(); if (S.quota.length && n < 4) come(); } if (!S.quota.length && n <= 1) S.begin(2); }
+      else if (S.step === 2) {
+        const i = relays.findIndex((q, k) => !S.cut[k] && Math.hypot(q.x - me.x, q.z - me.z) < 1.9 && me.y < 2); if (S.hold(dt * 0.8, i >= 0, 'turn the wheel')) { S.cut[i] = 1; S.turned[i] = 1; S.ev('gate', { p: [relays[i].wx, 1.2, relays[i].wz], left: S.cut.filter((c) => !c).length }); S.quota.push('diver', 'raider'); S.wait = 1; S.fill(); } else for (let k = 0; k < 2; k++) if (!S.cut[k]) S.turned[k] = k === i ? S.useK / 1.4 : 0;
+        const L = relays.filter((q, k) => !S.cut[k]).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); S.mark = L[0] ? { x: L[0].x, y: DRY, z: L[0].z } : null; if (S.quota.length && n <= 5 && (S.wait -= dt) <= 0) { S.wait = 5; come(); }
+        // the tide: in for a while, out for a while. It falls for good when both gates are shut
+        if ((S.tideT -= dt) < 0) { S.tide = S.tide ? 0 : 1; S.tideT = S.tide ? 17 : 15; S.ev(S.tide ? 'surge' : 'ebb', {}); if (S.tide) for (let k = 0; k < 2 && S.quota.length && n < 7; k++) come(); } if (!L.length) S.begin(3);
+      } else if (S.step === 3) {
+        const d = Math.hypot(me.x - 22, me.z - 26), T = 62; S.away = me.y < 3 || d > 17; if (!S.away) S.fuse = Math.min(1, S.fuse + dt / T); S.barK = S.fuse; S.barT = S.away ? 'The packing waits for you. Get back to the roof.' : `Medicine packed ${Math.round(S.fuse * 100)}%`; S.wait -= dt;
+        if (S.wait <= 0 && S.quota.length && n < 6 + Math.floor(S.threat / 3)) { S.wait = 7.5; for (const k of S.quota.splice(0, 2)) { const L = k === 'harpoon' ? [[0.4, 0.8, UP], [14, 0.6, UP]] : [stairs[1], [10.9, 1, UP], stairs[0], [10.4, 26, UP]], [x, z, y] = away(S, L, 10); S.spawn(k, x + S.r.range(-0.5, 0.5), z + S.r.range(-0.5, 0.5), y); } } if (!S.quota.length && n < 2 && S.fuse < 0.88 && S.extra < 8) { S.quota.push('raider', 'diver'); S.extra += 2; } if (S.fuse >= 1) { S.ev('packed', {}); S.begin(4); }
+      } else if (S.step === 4) {
+        S.storm = Math.min(0.4, S.storm + dt * 0.004); const b = S.last(); if (!b || b.dead) { S.pumping = 1; return; } const L = drops.filter((q) => !q.gone); b.open = Math.max(0, (b.open || 0) - dt); b.guard = b.open > 0 || !L.length ? 1 : 0.22;
+        const t = L.map((q) => ({ q, x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2 })).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0]; S.under = t && Math.hypot(t.x - b.x, t.z - b.z) < 3 ? t.q : null; S.sign = t && b.guard < 1 ? { x: t.x, y: t.q.y0, z: t.z, now: !!S.under } : null;
+        // the anchor: he drags you to him when you keep your distance
+        b.hookT -= dt; const e = Math.hypot(me.x - b.x, me.z - b.z); if (b.hookT < 0 && b.sees && e > 6 && e < 22 && !b.stun && !b.reload && !me.dead) { if (!b.aimHook) { b.aimHook = 1.1; S.ev('reach', { f: b }); } } if (b.aimHook > 0) { b.aimHook -= dt; b.n = 0; b.wait = 0.8; if (b.stun > 0) { b.aimHook = 0; b.hookT = 6; } else if (b.aimHook <= 0) { b.aimHook = 0; b.hookT = 11 / S.diff.brave; const was = b.tg_; b.tg_ = null; b.hook(24); b.tg_ = was; } }
+        if (S.quota.length && n < 5 && (S.wait -= dt) <= 0) { S.wait = 10; come(); } if (b.hp < b.hpM * 0.5 && !b.called) { b.called = 1; S.quota.push('diver', 'harpoon', 'diver'); S.wait = 0; S.ev('call', { f: b }); }
+      }
+      if (S.step !== 4 || !S.over) S.pumping = S.step === 2 && S.tide ? -1.95 : 0;
+    },
+    // A great sign comes down: whoever stands below it is crushed or knocked flat.
+    fell(S, b) {
+      const i = S.L.drops.indexOf(b); if (i < 0) return; S.dropT[i] = S.t; const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; S.ev('signfall', { p: [x, b.y0, z] }); S.later = (S.later || []).concat({ t: S.t + 0.92, f: () => { S.ev('signdown', { p: [x, 0.2, z] }); for (const f of S.foes) { const d = Math.hypot(f.x - x, f.z - z); if (f.dead || d > 3.4 || f.y > 3) continue; if (f.K.boss) { f.open = 15; f.guard = 1; f.stun = 4; f.reload = 0; f.aimHook = 0; for (const k in f.plates) if (f.plates[k] > 0) { f.plates[k] = 0; S.stat.plates++; S.ev('plate', { f, part: k, p: [f.x, f.y + 1.4, f.z], d: [0, -1, 0] }); } f.hp -= f.hpM * 0.06; S.ev('crushed', { f }); } else f.hit({ p: [f.x, f.y + 1.3, f.z], part: 'torso', n: [0, 1, 0], d: 0 }, [0, -1, 0], 400000, { me: 1, blast: 1, push: 6 }); } if (Math.hypot(S.me.x - x, S.me.z - z) < 2.4 && S.me.y < 3) S.me.hurt(45, [x, 3, z], { big: 1 }); } });
+    },
+  },
   // Not a fight: the command post. Things to use, targets to shoot, people to talk to.
   base: {
     name: 'Command post', map: 'base', place: 'Tasek Lama station, sealed since the flood', text: '', won: '', done: '', boss: '', swing: '', subs: ['', '', '', '', ''], bar: 9, calm: 1,
@@ -61,5 +99,5 @@ export const MISSIONS = {
     story(S, dt) { const m = S.me; let b = null; for (const q of S.L.spots) if (Math.hypot(q.x - m.x, q.z - m.z) < q.r) b = q; if (!S.use) S.let = 1; if (S.hold(dt * 4, !!b && !!S.let, b?.what)) { S.let = 0; S.ev('open', { k: b.k }); } },
   },
 };
-export const ORDERM = ['block', 'stack'];
+export const ORDERM = ['block', 'stack', 'lantern'];
 export { VOICE };

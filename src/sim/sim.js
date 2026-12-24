@@ -19,6 +19,8 @@ export class Sim {
   get all() { return this.mates.length ? [...this.foes, ...this.mates] : this.foes; }
   ev(k, o = {}) { this.events.push([k, o]); }
   spawn(kind, x, z, y = 0, o = {}) { const f = new (kind === 'drone' ? Drone : Foe)(this, kind, x, z, y, o); if (this.extra) f.extra = 1; this.foes.push(f); return f; }
+  // Somebody comes up out of the water.
+  surface(kind, x, z) { const f = this.spawn(kind, x, z, 0, { rise: 1 }); this.ev('surface', { f }); return f; }
   board(x, z, y, slide) { this.foes.push(new Board(this, x, z, y, slide)); }
   get alive() { return this.foes.filter((f) => !f.dead).length; }
   // ---- the story of the fight, step by step. What happens in each part stands in missions.js
@@ -67,7 +69,7 @@ export class Sim {
     if (h.foe) return h.foe.hit(h, d, dmg, o); if (o.me || o.mate) for (const f of this.foes) if (!f.dead) { const e = Math.hypot(f.x - h.p[0], f.z - h.p[2]); if (e < 2.2) f.supp = Math.min(1.6, f.supp + 0.13 * (2.4 - e)); }
     if (h.b) { this.ev('spark', { p: h.p, n: h.n, mat: h.b.mat, col: h.b.col, pellet: o.pellet, wet: h.b.floor && this.w.wet(h.p[0], h.p[2], -0.1) }); if (h.b.hp) this.crack(h.b, dmg, h.p, d); } return false;
   }
-  crack(b, dmg, p, d) { if (b.gone) return; if (this.w.damage(b, dmg)) { this.stat.broke++; this.ev('break', { b, p, d }); this.w.covers(); for (const f of this.foes) if (f.cov?.b === b) f.cov = null; if (this.me.cover?.b === b) this.me.leave(); } else this.ev('crack', { b, p, k: 1 - b.hp / b.full }); }
+  crack(b, dmg, p, d) { if (b.gone) return; if (this.w.damage(b, dmg)) { this.stat.broke++; this.ev('break', { b, p, d }); this.M.fell?.(this, b); this.w.covers(); for (const f of this.foes) if (f.cov?.b === b) f.cov = null; if (this.me.cover?.b === b) this.me.leave(); } else this.ev('crack', { b, p, k: 1 - b.hp / b.full }); }
   // ---- thrown things and blasts
   throw(k, from, to, mate) { const l = Math.hypot(to[0] - from[0], to[2] - from[2]), T = clamp(l / 13, 0.35, 0.95), v = [(to[0] - from[0]) / T, (to[1] - from[1]) / T + 4.9 * T, (to[2] - from[2]) / T]; this.flying.push({ k, p: [...from], v, T, t: 0, to, mate }); this.ev('toss', { k }); }
   // ---- the three special weapons
@@ -132,7 +134,7 @@ export class Sim {
     for (const q of this.drops) { q.t += dt; const m = this.me, d = Math.hypot(q.x - m.x, q.z - m.z); if (d < 2.6 && Math.abs(q.y - m.y) < 1.5 && !m.dead && q.t > 0.5) { q.done = 1; if (q.k === 'kit') m.kits = Math.min(m.kitM + 2, m.kits + 1); else for (const g of m.guns) g.left = Math.min(g.spare, g.left + Math.ceil(g.mag * 1.5)); this.ev('pick', { k: q.k }); } } this.drops = this.drops.filter((q) => !q.done && q.t < 60);
   }
   update(dt, inp) {
-    this.t += dt; { this.low += ((this.pumping || 0) * 0.3 - this.low) * Math.min(1, dt * 0.8); this.w.low = this.low; } if (!this.over) this.stat.time += dt; this.use = inp.use; const me = this.me; me.update(dt, inp); if (this.o.free) for (const g of me.guns) g.left = g.spare; else this.spare(dt); this.sail(dt); this.tokens = Math.round((2 + this.threat * 0.16 + (this.mates.length ? 2 : 0)) * this.diff.brave); let busy = 0; for (const f of this.foes) if (f.firing > 0) busy++; this.busy = busy; for (const f of this.foes) f.update(dt); this.squad(dt, inp); this.things(dt); this.story(dt);
+    this.t += dt; if (this.later?.length) { const L = this.later; this.later = L.filter((q) => q.t > this.t); for (const q of L) if (q.t <= this.t) q.f(); } { this.low += ((this.pumping || 0) * 0.3 - this.low) * Math.min(1, dt * 0.8); this.w.low = this.low; } if (!this.over) this.stat.time += dt; this.use = inp.use; const me = this.me; me.update(dt, inp); if (this.o.free) for (const g of me.guns) g.left = g.spare; else this.spare(dt); this.sail(dt); this.tokens = Math.round((2 + this.threat * 0.16 + (this.mates.length ? 2 : 0)) * this.diff.brave); let busy = 0; for (const f of this.foes) if (f.firing > 0) busy++; this.busy = busy; for (const f of this.foes) f.update(dt); this.squad(dt, inp); this.things(dt); this.story(dt);
     // one grenade now and then, when you stay in the same place
     const mv = Math.hypot(me.x - (this.px ?? me.x), me.z - (this.pz ?? me.z)); if (mv > 3) { this.px = me.x; this.pz = me.z; this.sat = 0; } else { this.px ??= me.x; this.pz ??= me.z; this.sat = (this.sat || 0) + dt; }
     if (this.t > this.nadeAt && this.sat > 6 && !this.over && !me.dead) { const L = this.foes.filter((f) => !f.dead && !f.calm && f.kind !== 'shield' && f.kind !== 'sniper' && !f.h && !(f.stun > 0) && f.sees && Math.hypot(f.x - me.x, f.z - me.z) < 24 && Math.hypot(f.x - me.x, f.z - me.z) > 6 && Math.abs(f.y - me.y) < 5); if (L.length) { const f = this.r.pick(L), a = Math.random() * 6.28; this.nade(f, [me.x + Math.sin(a) * 1.1, me.y + 0.08, me.z + Math.cos(a) * 1.1]); f.tossT = 0.7; f.say('nade'); this.nadeAt = this.t + (15 + Math.random() * 8) / this.diff.brave; } else this.nadeAt = this.t + 1.5; }

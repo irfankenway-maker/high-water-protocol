@@ -33,6 +33,9 @@ export class Player {
   stock() { let s = 0; for (const g of this.guns) s += (g.n + g.left) / (g.mag + g.spare); return s / this.guns.length; }
   pick(n) { if (this.out) this.stow(); if (n === this.gi) return; if (this.B.T.relay) { const g = this.gun, q = Math.min(Math.ceil(g.mag / 2), g.mag - g.n, g.left); g.n += q; g.left -= q; } this.gi = n; this.swap = 0.42; this.load = 0; this.sim.ev('swap', { k: this.gun.k }); }
   eye() { return this.y + lerp(1.6, 1.12, this.crouch); }
+  // A harpoon line has you: out of cover and across the ground, until it goes slack.
+  tow(f) { if (this.dead || this.vault) return; if (this.cover) this.leave(); this.run = null; this.glide = null; this.kit = 0; const d = Math.hypot(f.x - this.x, f.z - this.z), l = clamp(d - 2.6, 0, f.K.boss ? 6 : 4.6), a = Math.atan2(f.x - this.x, f.z - this.z); this.towed = { f, t: 0, T: 0.2 + l / 13, l, a }; this.sprint = false; }
+  drag(dt) { const q = this.towed, S = this.sim; q.t += dt; const v = q.f.dead ? 0 : 13 * (1 - 0.6 * (q.t / q.T)); this.vx = Math.sin(q.a) * v; this.vz = Math.cos(q.a) * v; this.tread(this.vx * dt, this.vz * dt); this.moving = v * 0.4; this.crouch = lerp(this.crouch, 0.35, ease(12, dt)); this.lean = lerp(this.lean, 0, ease(14, dt)); this.aiming = false; this.blind = false; this.aimK = lerp(this.aimK, 0, ease(8, dt)); this.face = turn(this.face, q.a, dt * 12); this.wet = this.w.wet(this.x, this.z, this.y); const g = this.w.ground(this.x, this.z, this.y + 0.05); if (g < this.y - 0.6) { this.vy -= 14 * dt; this.y = Math.max(g, this.y + this.vy * dt); } else { this.vy = 0; this.y += (g - this.y) * ease(16, dt); } if (q.t >= q.T || q.f.dead) { this.towed = null; S.ev('slack', {}); } this.look(dt); }
   tall() { return lerp(1.8, 1.2, this.crouch); }
   chest() { return [this.x + this.offX(), this.y + lerp(1.25, 0.8, this.crouch), this.z + this.offZ()]; }
   leanX() { return this.cover ? -this.cover.nz * -this.lean : 0; }
@@ -50,7 +53,7 @@ export class Player {
     let aim = inp.aim && this.swap <= 0 && !this.run, fire = inp.fire && !this.run; if (!inp.fire) this.mute = 0; if (this.mute) fire = false;
     // the kit: stand still or walk, but no shooting
     if (inp.heal && !this.kit) { if (this.kits <= 0) S.ev('no', { t: 'No armour kits left' }); else if (this.arm + this.hp >= this.armM + this.hpM - 1) S.ev('no', { t: 'Armour is already full' }); else { this.kit = this.kitT = 1.5 / (1 + this.B.kit); this.mute = 1; fire = false; S.ev('kit', {}); } } if (this.kit) { this.kit -= dt; if (this.kit <= 0) { this.kit = 0; this.kits--; this.arm = this.armM; this.hp = Math.min(this.hpM, this.hp + 60); if (this.B.T.dose) this.buff('dose', 8); if (this.B.T.set_firstlight) for (const q of S.mates) q.mend(80); S.ev('kitdone', {}); } if (fire) this.kit = 0; }
-    this.seek(inp, dt);
+    if (this.towed) return this.drag(dt); this.seek(inp, dt);
     // ---- cover button
     if (inp.cover) { if (this.run) this.run = null; else if (this.cover) this.leave(); else { const c = this.find(ml > 0.2 ? wx : f[0], ml > 0.2 ? wz : f[1]); if (c) this.enter(c); else if (this.target) inp.coverHold = true; } }
     if (inp.coverHold && this.target && !this.run) { const p = this.w.path(this.w.stand(this.x, this.z, this.y), this.target.c, null, 6000); if (p) { this.leave(); this.run = { p, i: 0, to: this.target, t: 0, a: inp.aim, f: inp.fire }; this.target = null; aim = fire = false; S.ev('dash', {}); } else S.ev('no', { t: 'No way there' }); }
@@ -66,7 +69,7 @@ export class Player {
     } else {
       this.sprint = (inp.sprint || this.sprint) && my > 0.35 && ml > 0.5 && !aim && !fire && !this.load; sp = (aim ? AIMWALK : this.sprint ? SPRINT : WALK) * ml * (this.kit ? 0.6 : 1); if (ml > 0.05) { dx = wx / ml; dz = wz / ml; } const want = aim || fire || S.t - this.shotAt < 0.7 ? this.yaw : ml > 0.1 ? Math.atan2(dx, dz) : this.face; this.face = turn(this.face, want, dt * 11);
     }
-    const wet = this.w.wet(this.x, this.z, this.y); this.wet = wet; if (wet && !this.B.T.heron) sp *= 0.88;
+    const wet = this.w.wet(this.x, this.z, this.y); this.wet = wet; if (wet && !this.B.T.heron) sp *= this.w.low < -0.3 ? 0.7 : 0.88;
     const k = ease(this.cover ? 20 : 11, dt); this.vx = lerp(this.vx, dx * sp, k); this.vz = lerp(this.vz, dz * sp, k); if (this.glide) { this.vx = -this.glide.x / this.glide.T; this.vz = -this.glide.z / this.glide.T; } if (!this.cover) this.tread(this.vx * dt, this.vz * dt); this.moving = Math.hypot(this.vx, this.vz);
     // ground
     const g = this.w.ground(this.x, this.z, this.y + 0.05); if (g < this.y - 0.6) { this.vy -= 14 * dt; this.y = Math.max(g, this.y + this.vy * dt); } else { this.vy = 0; this.y += (g - this.y) * ease(16, dt); }
