@@ -53,6 +53,6 @@ export function lantern() {
   for (const [x, z] of [[-25, -6.4], [-19, -10], [2, -7], [8, -8], [14, -7], [17, 24.4], [23, 24.4], [28, 24]]) lamps.push({ x, y: 2.75, z, on: true, kind: 'warm' }); for (const x of [-38, -26, -14, 0, 24, 36]) lamps.push({ x, y: 5.4, z: 9, on: true, kind: 'more' }); for (const [x, z] of [[-18.6, 27], [-13.4, 27]]) lamps.push({ x, y: 2.8, z, on: true, kind: 'more' }); for (const [x, y, z] of [[4, 6, -6], [14, 6, -6], [16, 6, 23], [26, 6, 23]]) lamps.push({ x, y, z, on: true, kind: 'more' });
   signs.push({ x: -45, y: 3, z: 1, w: 0.1, h: 0.1, face: 1, text: ' ', col: C.white, on: false });
   const boxes = T.supply([[-43.6, 1, DRY], [-17.4, -11.6, DRY], [9.4, -12, DRY], [15.2, 28.6, DRY], [4.4, -11.8, Y], [30.8, 17.4, Y], [-28.6, 17.6, DRY]]);
-  return { id: 'lantern', ...T, props: [], boxes, relays, gens: [], drops, chest, start: { x: -47.4, z: 9.6, yaw: Math.PI / 2 }, upper: [], roof: Y,
+  return { id: 'lantern', tall: 2048, ...T, props: [], boxes, relays, gens: [], drops, chest, start: { x: -47.4, z: 9.6, yaw: Math.PI / 2 }, upper: [], roof: Y,
     far: [[43.6, 5, WET], [44, 9, WET], [43.4, 13, WET]], west: [[-48.4, 5, WET], [-48.6, 9, WET], [-48.2, 13, WET]], stairs: [[-3, -12.6, Y], [30, 29.4, Y], [18.6, -13, Y]], exit: [44, 9, 0], quay: null, rain: [[-46, 44, -14, 2], [-46, -22, 16, 30.4], [-10, 44, 16, 30.4]] };
 }

@@ -2,11 +2,11 @@
 import { VOICE, CALLS } from './sim/lines.js';
 import { KINDS } from './sim/foes.js';
 import { MATES } from './sim/mate.js';
-const NAME = { ops: 'Ops', mei: 'Mei', dev: 'Dev', rask: 'Captain Rask', voss: 'Major Voss' };
+const NAME = { ops: 'Ops', mei: 'Mei', dev: 'Dev', rask: 'Captain Rask', voss: 'Major Voss', ferry: 'The Ferryman' };
 // Whose lines a captain speaks: his own, or those of his kind.
 const lead = (f) => (f.kind === 'heavy' ? 'rask' : f.kind);
 // Lines that only make sense once a mission is won.
-const ONLY = { 'base.mei.2': 'block', 'base.mei.4': 'stack' };
+const ONLY = { 'base.mei.2': 'block', 'base.mei.4': 'stack', 'base.mei.5': 'lantern', 'base.dev.4': 'lantern' };
 export class Talk {
   constructor(hud, sound) { this.hud = hud; this.sound = sound; this.busy = 0; this.last = new Map(); this.t = 0; this.next = []; this.got = {}; }
   clear() { this.busy = 0; this.next = []; this.sound.quiet(); }
@@ -24,8 +24,9 @@ export class Talk {
   tick(dt) { this.t += dt; if (this.busy <= this.t) this.story = 0; this.turn(); }
   event(k, o, sim) {
     if (sim.M.calm && k !== 'chat') return; if (k === 'chat') { if (this.taken) return; const n = `${o.who}`, L = Object.keys(VOICE).filter((q) => q.startsWith(`base.${n}.`) && (!ONLY[q] || this.got[ONLY[q]])), i = ((this.last.get(n) ?? Math.floor(Math.random() * L.length)) + 1) % L.length; this.last.set(n, i); this.line(L[i]); return; }
-    if (k === 'goal') { this.next = []; if (!(sim.mercy > 0)) this.line(sim.M.war ? this.pickOf(`war.${sim.M.steps[o.s]}`) : `${sim.mission}.${o.s}`, 2.3); if (sim.boss) return; } else if (k === 'radio') this.mate(o.who, o.k); else if (k === 'say') { const L = this.call('foe', o.k); if (!L) return; const f = o.f, d = Math.hypot(f.x - sim.me.x, f.z - sim.me.z); if (f.K.boss) return; if (d < 32 && !this.taken) this.hud.say(KINDS[f.kind].name, L[1], 2); this.sound.voice(`s${1 + (f.id % 2)}.${o.k}.${L[0]}`, { at: [f.x, f.y + 1.6, f.z], g: 1.5 }); }
-    else if (k === 'call') this.line(`${lead(o.f)}.call`, 0, 3); else if (k === 'salvo') { if (!sim.toldShell) { sim.toldShell = 1; this.line(`${lead(o.f)}.shell`, 0, 3); } else if (sim.mates.length && Math.random() < 0.4) this.mate(sim.mates[Math.random() < 0.5 ? 0 : 1].who, 'shells'); } else if (k === 'pumped') this.line('pumped'); else if (k === 'relay') { if (o.left) this.line('relay'); } else if (k === 'gen') this.line(o.left ? 'gen1' : 'gen0'); else if (k === 'bossin') { this.chief = o.f.name; this.line(`${lead(o.f)}.in`, 7.4); } else if (k === 'store') { if (o.left) this.line('war.store', 0.4, 2); } else if (k === 'lit') this.line(this.pickOf('war.lit')); else if (k === 'shieldup' || k === 'swarm') this.line(`${lead(o.f)}.trick`, 0, 2); else if (k === 'bare') this.line('war.bare', 0, 2);
+    if (k === 'goal') { this.next = []; if (!(sim.mercy > 0)) this.line(sim.M.war ? this.pickOf(`war.${sim.M.steps[o.s]}`) : `${sim.mission}.${o.s}`, 2.3); if (sim.boss) return; } else if (k === 'radio') this.mate(o.who, o.k); else if (k === 'say') { const f = o.f, L = this.call(f.K.sea ? 'sea' : 'foe', o.k); if (!L) return; const d = Math.hypot(f.x - sim.me.x, f.z - sim.me.z); if (f.K.boss) return; if (d < 32 && !this.taken) this.hud.say(KINDS[f.kind].name, L[1], 2); this.sound.voice(`${f.K.sea ? 'r' : 's'}${1 + (f.id % 2)}.${o.k}.${L[0]}`, { at: [f.x, f.y + 1.6, f.z], g: 1.5 }); }
+    else if (k === 'surge') { if (!sim.toldTide) { sim.toldTide = 1; this.line('surge', 0, 3); } } else if (k === 'gate') { if (o.left) this.line('gate1', 0.6); } else if (k === 'reach') { if (!(this.pull > this.t)) { this.pull = this.t + 25; this.line('ferry.trick', 0, 1); } }
+    else if (k === 'call') this.line(`${lead(o.f)}.call`, 0, 3); else if (k === 'salvo') { if (!sim.toldShell) { sim.toldShell = 1; this.line(`${lead(o.f)}.shell`, 0, 3); } else if (sim.mates.length && Math.random() < 0.4) this.mate(sim.mates[Math.random() < 0.5 ? 0 : 1].who, 'shells'); } else if (k === 'pumped') this.line('pumped'); else if (k === 'relay') { if (o.left) this.line('relay'); } else if (k === 'gen') this.line(o.left ? 'gen1' : 'gen0'); else if (k === 'bossin') { this.chief = o.f.name; this.line(`${lead(o.f)}.in`, 7.4); if (o.f.kind === 'ferry') this.line('sign', 13); } else if (k === 'store') { if (o.left) this.line('war.store', 0.4, 2); } else if (k === 'lit') this.line(this.pickOf('war.lit')); else if (k === 'shieldup' || k === 'swarm') this.line(`${lead(o.f)}.trick`, 0, 2); else if (k === 'bare') this.line('war.bare', 0, 2);
     else if (k === 'won') { const b = sim.boss; this.clear(); if (b) this.line(`${lead(b)}.die`); this.line(sim.M.war ? this.pickOf(`war.won${b ? '.boss' : sim.zone?.own ? '.held' : ''}`) : `${sim.mission}.won`, 2.6); } else if (k === 'dead') this.clear(); else if (k === 'again') this.line('again', 0.8); else if (k === 'armgone') { if (!this.taken && !(this.low > this.t)) { this.low = this.t + 70; this.line('low', 0, 2); } }
   }
 }

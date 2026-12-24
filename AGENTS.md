@@ -12,9 +12,11 @@ Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to produc
 4. Publish a GitHub release named after the version (`v0.4.0`): the `Steam Deck download` Action builds `High-Water-Protocol-SteamDeck.AppImage` from `desktop/` and attaches it. Copies already on a Deck update themselves. `node scripts/steam.mjs` redraws the Steam library pictures.
 
 ## Where things are
-- `src/sim/missions.js` the missions as data (parts, who comes when, story); `src/maps.js` every place: `src/level.js` the block, `src/maps/stack.js` Car Park 9, `src/maps/base.js` the command post (a mission that is `calm`). Each place has a drawing file in `src/gfx/` and its own light: `node tools/bake.mjs stack|base` after moving walls or lamps.
+- `src/sim/missions.js` the missions as data (parts, who comes when, story); `src/maps.js` every place: `src/level.js` the block, `src/maps/stack.js` Car Park 9, `src/maps/lantern.js` Lantern Street (drawn by `src/gfx/lantern.js`), `src/maps/base.js` the command post (a mission that is `calm`). Each place has a drawing file in `src/gfx/` and its own light: `node tools/bake.mjs stack|base|lantern` after moving walls or lamps.
 - `src/war.js` keeps score of the city war (who holds what, orders, threat, commanders, tries); `src/sim/ops.js` makes a fight out of an order; `src/gfx/table.js` is the 3D war map, `src/gfx/beacon.js` the beacon and its ring. Each mode keeps two fights you left (`save.parts`: war, free, cwar, cfree).
 - `src/sim/lines.js` everything that is said; `src/talk.js` who speaks when (a queue in game time); `tools/voices.py FOLDER [speakers]` records the lines with the free Kokoro voices into `public/audio/voices.*`.
+- Lantern Street: `sim.tide`/`sim.low` move the water (below zero is higher water), `sim.surface()` brings a raider up out of it, `L.drops` are the great signs, `player.tow()` is the harpoon line. `src/fonts/hanzi.woff2` holds only the characters painted on its signs.
+- `src/sim/specs.js` the three specialties and their weapons.
 - `src/sim/guns.js` guns and the four gadgets (any two are carried).
 - `src/level.js` the block, as solids with colours and patterns; `src/world.js` walls, floors, cover places, paths, breaking.
 - `src/sim/` the fight, without drawing: `sim.js` (steps, gadgets, score, coming back), `player.js`, `foes.js`, `guns.js`. It tells the outside what happens with `sim.ev(kind, {...})`; `view.js`, `hud.js` and `audio.js` listen.

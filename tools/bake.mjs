@@ -1,5 +1,5 @@
 // Works out how light bounces around the place, once, on this computer: sky, sun and lamps, two bounces.
-// node tools/bake.mjs [block|stack|base]. Result: public/data/light.bin (or light-<place>.bin), one small box of light per metre: red, green, blue of daylight, and how much lamp light.
+// node tools/bake.mjs [block|stack|base|lantern]. Result: public/data/light.bin (or light-<place>.bin), one small box of light per metre: red, green, blue of daylight, and how much lamp light.
 import { build } from '../src/maps.js';
 import { UP, EDGE } from '../src/plan.js';
 import { World } from '../src/world.js';

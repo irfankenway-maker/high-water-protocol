@@ -33,3 +33,5 @@ npm run build
 - Drawing: [three.js](https://threejs.org) (MIT). Lettering: Saira and Saira Condensed (OFL)
 
 The block, the army, the guns and the people are made up.
+
+The characters on the shop signs of Lantern Street are a small part of Noto Serif SC, under the SIL Open Font License (`src/fonts/OFL-NotoSerifSC.txt`).

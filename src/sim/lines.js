@@ -1,5 +1,5 @@
 // Everything that is said, with who says it. tools/voices.py records each line; the key is also the name of the recording.
-// Speakers: ops (the woman on the radio), mei, dev, rask, voss, the five commanders of the city war, and the soldiers s1 to s3.
+// Speakers: ops (the woman on the radio), mei, dev, rask, voss, the five commanders of the city war, the Ferryman, the raiders r1 and r2, and the soldiers s1 to s3.
 export const VOICE = {
   // Ops, at the start of each part
   'block.0': ['ops', 'Start that pump and the whole estate drains. Corvane keeps it off.'],
@@ -14,6 +14,15 @@ export const VOICE = {
   'stack.3': ['ops', 'Charges are counting. They know what you’re doing. Keep them off the mast.'],
   'stack.4': ['ops', 'Mast is down. Major Voss is coming for you himself. Two generators feed his shield.'],
   'stack.won': ['ops', 'Every Corvane channel just went silent. That was you. Come home.'],
+  'lantern.0': ['ops', 'Lantern Street. The old quarter flooded first, and the tide raiders moved in.'],
+  'lantern.1': ['ops', 'The night market is theirs. They hide under the water, so watch the road.'],
+  'lantern.2': ['ops', 'They open the flood gates and drown the street whenever they like. Shut both.'],
+  'lantern.3': ['ops', 'Three years of medicine, upstairs in the medicine hall. Our people are packing. Hold the roof.'],
+  'lantern.4': ['ops', 'Somebody big is walking up the road with an anchor on his back. They call him the Ferryman.'],
+  'lantern.won': ['ops', 'Lantern Street has light, medicine and dry floors. Good work, agent.'],
+  gate1: ['ops', 'One gate shut. Find the other.'], surge: ['ops', 'Water’s coming in. Get up, off the road.'], sign: ['ops', 'Those chains stop everything. Get him under a sign, then shoot it down.'],
+  'ferry.in': ['ferry', 'Everybody pays to cross. You too.'], 'ferry.trick': ['ferry', 'Come here.'], 'ferry.call': ['ferry', 'Up, all of you. Out of the water!'], 'ferry.die': ['ferry', 'The tide always comes back.'],
+  'base.mei.5': ['mei', 'Lantern Street is lit every night now. You can see it from the roof.'], 'base.dev.4': ['dev', 'The medicine you got out filled two rooms. Two rooms.'],
   pumped: ['ops', 'The water is going down. One man left to stop.'], relay: ['ops', 'One relay dark. Find the other.'], gen1: ['ops', 'One generator gone. His shield is weaker. Find the second.'], gen0: ['ops', 'Shield is down. Hit him now.'], again: ['ops', 'You’re still with us. Take a breath, then go again.'], low: ['ops', 'Your armour is gone. Get behind something.'],
   // the city war: what has to be done, and how it ended
   'war.clear.0': ['ops', 'They hold it and they feel safe. Use that. First shot is yours.'], 'war.clear.1': ['ops', 'Small garrison, no alarm yet. Pick your wall before you start.'], 'war.clear.2': ['ops', 'Empty that place. After that we light it.'],
@@ -42,5 +51,6 @@ export const VOICE = {
 export const CALLS = {
   mei: { ok: ['On it.', 'Copy that.', 'Moving.'], flank: ['Going around the side.'], move: ['Changing position.'], heal: ['Patching you up. Stay close.', 'Armour coming back.'], save: ['Hold on. I’m coming to you.', 'Stay with me, almost there.'], up: ['You’re good. Go.', 'Back on your feet.'], down: ['I’m down. Need a hand here.'], hurt: ['I’m hit, pulling back.'], pinned: ['They have me pinned.'], drone: ['Drones above us!', 'Drone. I see it.'], shells: ['Mortars! Move!'], kill: ['Got him.', 'One less.'] },
   dev: { ok: ['Understood.', 'Doing it now.', 'Copy.'], flank: ['I’ll take the side.', 'Going around.'], move: ['New wall, moving.'], turret: ['Turret’s up.', 'Sentry down, covering.'], save: ['Cover me, I’ll get them up.', 'Hang on, on my way.'], up: ['Up you get.', 'There. Back to work.'], down: ['I’m down!'], hurt: ['Taking hits here.'], pinned: ['Can’t move, too much fire.'], drone: ['Drones incoming!', 'Watch the sky!'], shells: ['Get out of there, shells coming!'], kill: ['He’s down.', 'That’s one.'] },
+  sea: { seen: ['Somebody on the road!', 'There, by the stalls!'], flank: ['Go round them!', 'Through the shops, go!'], move: ['Get closer!', 'Moving, moving!'], pinned: ['I can’t get out!', 'They have me stuck here!'], hurt: ['They got me!', 'I’m bleeding here!'], nade: ['Catch this!'], down: ['Another one down!', 'They got one of ours!'] },
   foe: { seen: ['Contact! Over there!', 'Intruder! Weapons free!'], flank: ['Going around the side!', 'Keep them busy, I’ll flank!'], move: ['Changing position!', 'Moving up!'], pinned: ['I’m pinned down!', 'Taking heavy fire!'], hurt: ['I’m hit!', 'Need cover, I’m hit!'], shield: ['Shield’s gone!'], nade: ['Grenade out!'], down: ['Man down!', 'We lost one!'] },
 };
