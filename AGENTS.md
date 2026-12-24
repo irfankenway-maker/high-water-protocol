@@ -9,6 +9,8 @@ Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to produc
   Never resize the canvas after drawing: it empties the screen (`resharp`, `resized` in `src/game.js`).
 3. The owner's rule for every update: a very picky reviewer looks at it first, it is improved again, and only then it goes live. Reply with screenshots.
 
+4. Publish a GitHub release named after the version (`v0.4.0`): the `Steam Deck download` Action builds `High-Water-Protocol-SteamDeck.AppImage` from `desktop/` and attaches it. Copies already on a Deck update themselves. `node scripts/steam.mjs` redraws the Steam library pictures.
+
 ## Where things are
 - `src/sim/missions.js` the missions as data (parts, who comes when, story); `src/maps.js` every place: `src/level.js` the block, `src/maps/stack.js` Car Park 9, `src/maps/base.js` the command post (a mission that is `calm`). Each place has a drawing file in `src/gfx/` and its own light: `node tools/bake.mjs stack|base` after moving walls or lamps.
 - `src/sim/lines.js` everything that is said; `src/talk.js` who speaks when (a queue in game time); `tools/voices.py FOLDER [speakers]` records the lines with the free Kokoro voices into `public/audio/voices.*`.

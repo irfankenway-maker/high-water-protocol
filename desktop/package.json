@@ -1,0 +1,48 @@
+{
+  "name": "high-water-protocol",
+  "productName": "High Water Protocol",
+  "version": "0.3.0",
+  "description": "A cover shooter in a drowned Singapore, with two agents beside you.",
+  "author": "High Water Protocol",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "npm --prefix .. run build && rm -rf app && cp -r ../dist app && electron-builder --linux AppImage --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.highwaterprotocol.game",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "update.cjs",
+      "art.cjs",
+      "art/**",
+      "app/**",
+      "!app/sw.js"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "directories": {
+      "output": "out"
+    },
+    "linux": {
+      "category": "Game",
+      "icon": "../public/icon-512.png",
+      "artifactName": "High-Water-Protocol-SteamDeck.${ext}",
+      "target": "AppImage",
+      "syncDesktopName": true
+    },
+    "publish": null,
+    "afterPack": "./after-pack.cjs"
+  },
+  "desktopName": "high-water-protocol.desktop"
+}
