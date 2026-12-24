@@ -1,16 +1,9 @@
-// The place: one HDB block, its flooded car park and hawker centre. Only a plan (boxes, slopes, props), no drawing.
-// Metres. x is east, z is south, y is up. The water stands at y = 0.
+// Block 217: one HDB block, its flooded car park and hawker centre.
 import { rng } from './util.js';
-export const DRY = 0.35, WET = -0.14, DECK = 0.5, UP = 3.85, EDGE = { x0: -52, x1: 47, z0: -15, z1: 31 };
-// pattern numbers used by the surface shader
-export const P = { plain: 0, concrete: 1, paint: 2, tile: 3, metal: 4, wood: 5, asphalt: 6, brick: 7, floor: 8, leaf: 9, sand: 10, grass: 11, rust: 12, cloth: 13, terrazzo: 14, corr: 15 };
-export const C = { cream: 0xe9dcc3, teal: 0x2f8f8d, coral: 0xe0694c, white: 0xe8e6df, grey: 0x9a9c98, dark: 0x3c4348, concrete: 0xa9a59b, asphalt: 0x565a5c, steel: 0x87919a, army: 0x2b3036, amber: 0xf0a63a, wood: 0x9c6b41, sand: 0xb09a72, leaf: 0x4f7a34, tile: 0xb35d43, stone: 0xbdb6a6, blue: 0x3c6fa8, red: 0xb83a32, green: 0x3f7d58, yellow: 0xe4b63f };
-export function build() {
-  const solids = [], ramps = [], decor = [], signs = [], lamps = [], props = [], r = rng(41);
-  // a box you can bump into. o: {pat, hp: breaks, kind: what it is made of for sound and splinters, deco: extra shapes, see: bullets pass, floor}
-  const box = (x0, x1, y0, y1, z0, z1, col, pat = 1, o = {}) => { const b = { x0, x1, y0, y1, z0, z1, col, pat, id: solids.length, mat: 'stone', ...o }; solids.push(b); return b; };
-  const at = (x, z, y, w, h, d, col, pat, o) => box(x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2, col, pat, o);
-  const deco = (x0, x1, y0, y1, z0, z1, col, pat = 1, o = {}) => decor.push({ x0, x1, y0, y1, z0, z1, col, pat, ...o });
+import { plan, P, C, DRY, WET, DECK, UP } from './plan.js';
+export * from './plan.js';
+export function block() {
+  const T = plan(), { solids, ramps, decor, signs, lamps, box, at, deco, stoneTable, sand, crate, planter, car, barrier } = T, props = [], r = rng(41);
   // ---- ground: a dry court, a sunken car park and the raised void deck
   box(-46, -4, -3, WET, 11, 29, C.asphalt, P.asphalt, { floor: 1 }); box(-4, 46, -3, DRY, 11, 29, C.stone, P.concrete, { floor: 1 }); box(-46, 46, -3, DRY, -3, 11, C.stone, P.concrete, { floor: 1 });
   box(-46, 46, -3, DECK, -15, -3, C.concrete, P.terrazzo, { floor: 1 }); box(-52, -46, -3, DRY, -8, 4, C.stone, P.concrete, { floor: 1 });
@@ -35,25 +28,19 @@ export function build() {
   ramps.push({ x0: 43, x1: 46, z0: -3.7, z1: -1.7, y0: UP, y1: UP }); // landing
   ramps.push({ x0: 43.6, x1: 45.8, z0: -1.7, z1: 5.3, y0: UP, y1: DRY, axis: 'z' }); box(43.3, 43.6, DRY, 1.5, -1.5, 5.3, C.cream, P.paint, { stairwall: 1 }); box(43, 46, 3.55, UP - 0.01, -4, -1.7, C.concrete, P.concrete, { floor: 1 }); box(45.8, 46, DRY, UP + 1, -4, 5.3, C.cream, P.paint, { back: 1 });
   // ---- void deck furniture
-  const stoneTable = (x, z, y) => { at(x, z, y, 1.15, 0.78, 1.15, C.stone, P.terrazzo, { table: 'round', mat: 'stone' }); };
   for (const [x, z] of [[-36, -7], [-30.5, -11], [-9.5, -5.7], [8.5, -11], [27, -6.5], [36, -10.5]]) stoneTable(x, z, DECK);
   box(-28.5, -24.5, DECK, 2.2, -13, -12.5, C.steel, P.metal, { mat: 'metal', mail: 1 }); box(24.5, 28.5, DECK, 2.2, -13, -12.5, C.steel, P.metal, { mat: 'metal', mail: 1 });
-  const sand = (x, z, w, d, y) => at(x, z, y, w, 1.02, d, C.sand, P.sand, { bags: 1, mat: 'sand' });
   sand(-5.5, -7.5, 0.9, 3.2, DECK); sand(5.5, -7.5, 0.9, 3.2, DECK); sand(0, -4.6, 3.4, 0.85, DECK); sand(-12, -2.2, 3.2, 0.85, DRY); sand(12, -2.2, 3.2, 0.85, DRY);
   const pump = at(0, -10.5, DECK, 3.2, 1.55, 1.7, C.teal, P.metal, { mat: 'metal', pump: 1 });
-  const crate = (x, z, y, s = 1.05, h = s) => at(x, z, y, s, h, s, C.wood, P.wood, { hp: 26000, mat: 'wood', crate: 1 });
   crate(-22, -5, DECK); crate(-22.1, -6.2, DECK, 1); crate(22, -5.2, DECK); crate(11, -8, DECK); crate(-11.5, -11.5, DECK);
   // ---- the court between block and hawker centre
-  const planter = (x, z, w, d, y = DRY) => { at(x, z, y, w, 0.95, d, C.tile, P.brick, { planter: 1 }); };
   planter(-28, 4.6, 5, 1.3); planter(-18, 4.6, 5, 1.3); planter(22, 3.2, 5.2, 1.3); planter(32, 3.2, 5.2, 1.3); planter(2, 4.8, 1.5, 4.4); planter(-8.5, 8.7, 4, 1.3);
   at(-37, 6.4, DRY, 2.6, 2.6, 6, C.blue, P.corr, { mat: 'metal', container: 1 }); // shipping container
   box(-3.4, -0.6, DRY, 2.9, 9.4, 10.4, C.white, P.tile, { mat: 'tile', arch: 1 });
   // playground: a mosaic hill with a slide
   at(-13.5, 7.4, DRY, 3, 1.25, 2.4, C.coral, P.tile, { mat: 'tile', play: 1 });
   // ---- the car park, ankle deep
-  const car = (x, z, a, c) => at(x, z, WET - 0.25, a ? 4.3 : 1.85, 1.42, a ? 1.85 : 4.3, c, P.paint, { car: a ? 'x' : 'z', mat: 'metal' });
   car(-40, 17.5, 0, C.white); car(-31.5, 15.5, 0, C.red); car(-28.8, 24.2, 1, C.yellow); car(-22, 17, 0, C.blue); car(-14.8, 22.6, 1, C.grey); car(-9.2, 15.4, 0, C.green);
-  const barrier = (x, z, a, y) => at(x, z, y, a ? 3 : 0.55, 0.98, a ? 0.55 : 3, C.white, P.concrete, { barrier: 1 });
   barrier(-36, 22.6, 1, WET); barrier(-34.8, 13, 1, WET); barrier(-25.6, 20.5, 0, WET); barrier(-18.4, 20.4, 0, WET); barrier(-18, 13.2, 1, WET); barrier(-10.5, 26, 1, WET); barrier(-24.5, 13, 1, WET);
   at(-5.8, 20.5, WET, 1.5, 1.05, 1.5, C.rust || 0x8a4b2c, P.rust, { barrels: 1, mat: 'metal' });
   // ---- the hawker centre
@@ -71,5 +58,6 @@ export function build() {
   // quay on the east side, for boats
   crate(43.6, 11, DRY); barrier(42.6, 8, 1, DRY); barrier(42.6, 24, 1, DRY);
   const boxes = [[2.9, -9.2, DECK], [-30.4, 7, DRY], [22.8, 16.7, DRY], [-16.8, 12.4, WET]].map(([x, z, y]) => { at(x, z, y, 0.95, 0.5, 0.6, C.army, P.metal, { mat: 'metal', supply: 1 }); return { x, z, y, wait: 0 }; });
-  return { boxes, solids, ramps, decor, signs, lamps, props, pump, F, floors, H, start: { x: -40, z: 29.2, yaw: Math.PI * 0.86 } };
+  return { id: 'block', upper: [{ x0: -43, x1: 43, y0: UP + 2.5, y1: 34, z0: -15, z1: -1.5, col: 0xd8cbb2, pat: 2 }], boxes, solids, ramps, decor, signs, lamps, props, pump, F, floors, H, start: { x: -40, z: 29.2, yaw: Math.PI * 0.86 },
+    far: [[44, 20, DRY], [44.6, 9.5, DRY], [40, 26.5, DRY]], stairs: [[-41.5, -2.7, UP], [41, -2.7, UP]], exit: [44, 20, 0], quay: { from: [86, 52], to: [48.6, 17], land: [45.4, 15, DRY] }, rain: [[-43, 43, -15, -1.4], [4.8, 42.2, 8.2, 28.8], [-32.8, -27.2, 7.2, 10.4]] };
 }
