@@ -1,6 +1,6 @@
 # Working on High Water Protocol
 
-Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to production.
+Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to production: https://high-water-protocol.vercel.app
 
 ## Release
 1. Raise `version` in `package.json` and `package-lock.json`, or nobody gets the update notice.
