@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>High Water Protocol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Take a flooded Singapore back, wall by wall. A third-person cover shooter for phone, controller and keyboard.">
+<meta name="theme-color" content="#0b1d22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>html,body{margin:0;height:100%;background:#0b1d22;overflow:hidden}#load{position:fixed;inset:0;z-index:50;background:#0b1d22;color:#f1f4ea;display:grid;place-content:center;justify-items:center;gap:18px;transition:opacity .6s;font:600 18px "Saira Condensed",sans-serif}#load.off{opacity:0;pointer-events:none}#load i{position:relative;width:34px;height:210px;background:#f1f4ea;overflow:hidden;border-radius:3px}#load i:before{content:"";position:absolute;inset:0;background:linear-gradient(#4fe0cb,#1f8f8a);transform-origin:bottom;transform:scaleY(var(--k,.03));transition:transform .4s}#load i:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0b1d22 0 3px,transparent 3px 21px);mask:linear-gradient(90deg,transparent 40%,#000 40%)}#load p{margin:0;max-width:34ch;text-align:center}#load.bad i{display:none}</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="app"></div>
+<div id="load"><i></i><p>Reading the water level</p></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

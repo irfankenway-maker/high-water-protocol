@@ -1,0 +1,10 @@
+{
+  "name": "high-water-protocol",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Take a flooded Singapore back, wall by wall. A third-person cover shooter.",
+  "type": "module",
+  "scripts": { "dev": "vite --port 5173", "build": "vite build", "preview": "vite preview --port 4173", "test": "node --test tests/*.test.js", "bake": "node tools/bake.mjs" },
+  "dependencies": { "@fontsource/saira-condensed": "^5.2.0", "@fontsource/saira": "^5.2.0", "three": "^0.188.0" },
+  "devDependencies": { "vite": "^8.4.5" }
+}

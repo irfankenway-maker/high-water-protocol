@@ -1,0 +1,25 @@
+# Working on High Water Protocol
+
+Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to production.
+
+## Release
+1. Raise `version` in `package.json` and `package-lock.json`, or nobody gets the update notice.
+2. `npm test`, `npm run build`, then `npx vite preview` and `node scripts/check.mjs` (pretend thumbs, controller, Free Play, reset, update notice).
+3. The owner's rule for every update: a very picky reviewer looks at it first, it is improved again, and only then it goes live. Reply with screenshots.
+
+## Where things are
+- `src/level.js` the block, as solids with colours and patterns; `src/world.js` walls, floors, cover places, paths, breaking.
+- `src/sim/` the fight, without drawing: `sim.js` (steps, gadgets, score, coming back), `player.js`, `foes.js`, `guns.js`. It tells the outside what happens with `sim.ev(kind, {...})`; `view.js`, `hud.js` and `audio.js` listen.
+- `src/gfx/` drawing: `stage.js` (light, materials, picture finish), `place.js` (the block), `sky.js` (sky, water, rain), `people.js` (bodies, poses, falling), `crew.js` (soldiers, you, things), `fx.js`.
+- `src/game.js` joins everything. `src/ui.js` menus, `src/hud.js` the fight's display, `src/input.js`, `src/pad.js`, `src/binds.js`.
+- `public/data/light.bin` is bounced light, made by `npm run bake`: run it after moving walls or lamps.
+
+## Measures
+x east, z south, y up. Water is at 0, dry ground 0.35, void deck 0.5, first corridor 3.85. People face +z at yaw 0. Guns point to -z.
+
+## Looking and testing
+- `node scripts/play.mjs plan.json [desk|phone|pad] [url]` steps the real game and takes pictures; `node scripts/look.mjs` for the place alone.
+- `node tests/bot.mjs SEEDS SKILL LEVEL THREAT` lets a pretend player fight without drawing. Skill 0.6 should win on Agent, and with a few falls on Veteran and at threat 6.
+
+## What the owner wants
+Real 3D, believable shapes slightly stylised, smooth on the phone. Heavy guns that are easy to control. No high ringing sounds. Menus hold still. Plain words. Own names only, nothing from other games. No generated songs without asking.

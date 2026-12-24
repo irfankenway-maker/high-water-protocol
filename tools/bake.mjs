@@ -1,0 +1,23 @@
+// Works out how light bounces around the place, once, on this computer: sky, sun and lamps, two bounces.
+// Result: public/data/light.bin, one small box of light per metre: red, green, blue of daylight, and how much lamp light.
+import { build, UP, EDGE } from '../src/level.js';
+import { World } from '../src/world.js';
+import { SUN, UPPER } from '../src/light.js';
+import { writeFileSync } from 'node:fs';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+const L = build(); for (const d of L.decor) if (!d.thin) L.solids.push({ ...d, mat: 'x', id: L.solids.length }); for (const u of UPPER) L.solids.push({ ...u, id: L.solids.length, mat: 'x' }); L.solids = L.solids.filter((b) => !b.ghost); L.solids.forEach((b, i) => (b.id = i));
+const w = new World(L), X = 100, Y = 12, Z = 47, H = 0.95, O = [EDGE.x0, -0.35, EDGE.z0], N = X * Y * Z, RAYS = 200, lin = (h) => [16, 8, 0].map((s) => Math.pow(((h >> s) & 255) / 255, 2.2));
+const pos = (i) => [O[0] + (i % X) + 0.5, O[1] + (((i / X) | 0) % Y) * H + H / 2, O[2] + ((i / (X * Y)) | 0) + 0.5];
+const sky = (y) => { const t = Math.max(0, y); return y < 0 ? [0.16, 0.2, 0.19] : [0.62 - 0.34 * t, 0.66 - 0.22 * t, 0.72 - 0.02 * t]; };
+const dirs = Array.from({ length: RAYS }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / RAYS, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+function part(from, to, prev) {
+  const out = new Float32Array((to - from) * 5); for (let i = from; i < to; i++) { const [x, y, z] = pos(i); let inside = false; w.near(x, y, z, x, y, z, () => (inside = true)); const k = (i - from) * 5; if (inside) { out[k + 4] = 1; continue; } let r = 0, g = 0, b = 0, back = 0;
+    for (const d of dirs) { const t = w.ray(x, y, z, d[0], d[1], d[2], 60); if (t === Infinity) { const s = sky(d[1]); r += s[0]; g += s[1]; b += s[2]; continue; } const h = w.hit, n = w.n, px = x + d[0] * t + n[0] * 0.05, py = y + d[1] * t + n[1] * 0.05, pz = z + d[2] * t + n[2] * 0.05; const c = lin(h.col || 0x999999), nl = Math.max(0, n[0] * SUN.dir[0] + n[1] * SUN.dir[1] + n[2] * SUN.dir[2]); let e = [0, 0, 0]; if (nl > 0 && w.ray(px, py, pz, ...SUN.dir, 80) === Infinity) e = SUN.col.map((q) => q * nl * SUN.power / Math.PI); if (prev) { const q = Math.max(0, Math.min(X - 1, Math.floor(px + n[0] * 0.5 - O[0]))) + X * (Math.max(0, Math.min(Y - 1, Math.floor((py + n[1] * 0.5 - O[1]) / H))) + Y * Math.max(0, Math.min(Z - 1, Math.floor(pz + n[2] * 0.5 - O[2])))); for (let a = 0; a < 3; a++) e[a] += prev[q * 5 + a]; } r += c[0] * e[0]; g += c[1] * e[1]; b += c[2] * e[2]; if (h.floor && py > 0 && t < 0.1) back++; }
+    let l = 0; for (const q of L.lamps) if (q.on) { const dx = q.x - x, dy = q.y - 0.25 - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 < 90) { const d = Math.sqrt(d2); if (w.ray(x, y, z, dx / d, dy / d, dz / d, d - 0.3, true) === Infinity) l += (q.kind === 'tube' ? 1.5 : 1.7) / (d2 + 1.2); } } out[k] = r / RAYS; out[k + 1] = g / RAYS; out[k + 2] = b / RAYS; out[k + 3] = l; void back; } return out;
+}
+if (!isMainThread) { const { from, to, prev } = workerData; parentPort.postMessage(part(from, to, prev)); }
+else {
+  const T = 4; let all = null; for (let pass = 0; pass < 3; pass++) { const bits = await Promise.all(Array.from({ length: T }, (_, t) => new Promise((ok, no) => { const q = new Worker(new URL(import.meta.url), { workerData: { from: Math.floor((N * t) / T), to: Math.floor((N * (t + 1)) / T), prev: all } }); q.on('message', ok); q.on('error', no); }))); const n = new Float32Array(N * 5); let o = 0; for (const b of bits) { n.set(b, o); o += b.length; }
+    for (let g = 0; g < 4; g++) { const c = n.slice(); for (let i = 0; i < N; i++) if (c[i * 5 + 4]) { const x = i % X, y = ((i / X) | 0) % Y, z = (i / (X * Y)) | 0; let m = 0; const s = [0, 0, 0, 0]; for (const [a, b, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const A = x + a, B = y + b, D = z + d; if (A < 0 || B < 0 || D < 0 || A >= X || B >= Y || D >= Z) continue; const j = A + X * (B + Y * D); if (!c[j * 5 + 4]) { m++; for (let q = 0; q < 4; q++) s[q] += c[j * 5 + q]; } } if (m) { for (let q = 0; q < 4; q++) n[i * 5 + q] = s[q] / m; n[i * 5 + 4] = 0; } } } for (let i = 0; i < N; i++) n[i * 5 + 4] = 0; all = n; console.log('pass', pass, 'middle of the void deck', [...all.slice((49 + X * (1 + Y * 7)) * 5, (49 + X * (1 + Y * 7)) * 5 + 4)].map((v) => v.toFixed(3)).join(' ')); }
+  const out = new Uint8Array(N * 4); for (let i = 0; i < N; i++) for (let q = 0; q < 4; q++) out[i * 4 + q] = Math.min(255, Math.round(Math.sqrt(all[i * 5 + q] / (q < 3 ? 2 : 3)) * 255)); writeFileSync('public/data/light.bin', out); console.log(X, Y, Z, out.length);
+}
