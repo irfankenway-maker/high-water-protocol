@@ -11,6 +11,11 @@ export const MEDALS = [
   ['vet', 'Veteran', 'Win on Veteran', (s, r) => r.won && r.level === 'veteran'],
   ['five', 'High tide', 'Win at threat 5', (s, r) => r.won && r.threat >= 5],
   ['ten', 'Flood warning', 'Win at threat 10', (s, r) => r.won && r.threat >= 10],
+  ['alone', 'On your own', 'Win without a squad', (s, r) => r.won && !r.squad],
+  ['all', 'Three went in', 'Win with your squad and nobody ever going down', (s, r) => r.won && r.squad && !r.sd],
+  ['set', 'Dressed for it', 'Win wearing four of one set', (s, r) => r.won && Object.values(r.sets || {}).some((n) => n >= 4)],
+  ['one', 'One of a kind', 'Find something there is only one of', (s, r) => r.ones > 0],
+  ['nine', 'All nine', 'Find every one-of-a-kind item', (s, r) => r.ones >= 9],
   ['s', 'Top grade', 'Earn an S on Agent or Veteran', (s, r) => r.won && s.grade === 'S' && r.level !== 'story'],
 ];
 // Gives back the new ones.

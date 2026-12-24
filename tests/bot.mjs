@@ -1,11 +1,12 @@
 // A simple pretend player fights the whole battle, without any drawing. It finds crashes, dead ends and bad balance.
 import { Sim } from '../src/sim/sim.js';
+import * as G from '../src/gear.js';
 import { turn, wrap, clamp } from '../src/util.js';
 export function play(o = {}) {
   let seed = (o.seed || 1) * 7919; const real = Math.random; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const S = new Sim({ level: o.level || 'agent', threat: o.threat || 1, seed: o.seed || 1, from: o.from }), dt = 1 / 30, log = []; let foe = null, path = null, pt = 0, deaths = 0, maxT = o.max || 1200, pop = 0; const skill = o.skill ?? 0.5, kinds = {}; let spot = null, stay = 0, blindT = 0, nextPick = 0, tries = 0;
+  const S = new Sim({ level: o.level || 'agent', threat: o.threat || 1, seed: o.seed || 1, from: o.from, squad: o.squad, build: o.build, noloot: o.noloot }), dt = 1 / 30, log = []; let foe = null, path = null, pt = 0, deaths = 0, maxT = o.max || 1200, pop = 0; const skill = o.skill ?? 0.5, kinds = {}; let spot = null, stay = 0, blindT = 0, nextPick = 0, tries = 0;
   while (S.t < maxT) {
-    const m = S.me, inp = { mx: 0, my: 0 }; if (S.over === 'won') break; if (S.over === 'lost') { deaths++; if (deaths > 12) break; S.again(); foe = null; path = null; spot = null; nextPick = 0; continue; }
+    const m = S.me, inp = { mx: 0, my: 0 }; if (S.over === 'won') break; if (m.down) { S.update(dt, inp); continue; } if (S.over === 'lost') { deaths++; if (deaths > 12) break; S.again(); foe = null; path = null; spot = null; nextPick = 0; continue; }
     if (!foe || foe.dead || S.r() < 0.01) { foe = null; let b = 1e9; for (const f of S.foes) if (!f.dead) { const d = Math.hypot(f.x - m.x, f.z - m.z) + (f.sees || f.firing ? 0 : 12); if (d < b) { b = d; foe = f; } } }
     let goal = foe ? [foe.x, foe.z, foe.y] : null; if (S.step === 2 && S.alive === 0) goal = [0, -8.6, 0.5]; if (S.step === 2 && S.near && S.alive === 0) { inp.use = true; goal = null; } if (S.step === 3 && !foe && S.away) goal = [0, -8.6, 0.5];
     const e = [m.cam.x, m.cam.y, m.cam.z], c0 = m.chest(), see = foe && S.w.clear(c0[0], m.y + 1.4, c0[2], foe.x, foe.y + 1.2, foe.z); pop -= dt; const weak = m.arm < 30;
@@ -23,4 +24,6 @@ export function play(o = {}) {
   }
   Math.random = real; return { t: Math.round(S.t), over: S.over, step: S.step, deaths, score: S.score(), log, kinds, S };
 }
-if (process.argv[1]?.endsWith('bot.mjs')) for (let s = 1; s <= +(process.argv[2] || 6); s++) { const a = performance.now(), r = play({ seed: s, skill: +(process.argv[3] || 0.6), level: process.argv[4], threat: +(process.argv[5] || 1) }), q = r.score; console.log(`seed ${s}: ${r.over} step ${r.step} ${r.t}s deaths ${r.deaths} kills ${q.kills} acc ${(q.acc * 100) | 0}% plates ${q.plates} flank ${q.flank} broke ${q.broke} took ${q.took | 0} grade ${q.grade} ${q.pts}  (${((performance.now() - a) / 1000).toFixed(1)}s)  ${r.log.join(' | ')}`); if (s === 1) console.log(JSON.stringify(r.kinds)); }
+// A whole career: one threat after another, always wearing the best of what was found.
+export function career(to, o = {}) { const rec = { bag: [], worn: {}, ones: [], nid: 0 }, L = []; for (let t = 1; t <= to; t++) { const W = G.wornOf(rec), r = play({ ...o, threat: t, seed: (o.seed || 1) * 31 + t, build: G.sum(W) }); for (const it of r.S.finds) G.stow(rec, it); for (const q of r.S.loot) G.stow(rec, q.it); const B = G.best(rec.bag, W); for (const s in B) rec.worn[s] = B[s].id; L.push({ t, over: r.over, time: r.t, deaths: r.deaths, finds: r.S.finds.length, might: G.might(W), kills: r.score.kills, mate: r.kinds.matedown || 0, down: r.kinds.down || 0, ups: r.kinds.up || 0, order: r.score.grade, mk: r.S.stat.mk || 0 }); } return L; }
+const A = process.argv; if (A[1]?.endsWith('bot.mjs')) { if (A[2] === 'career') for (const q of career(+A[3] || 6, { skill: +(A[4] || 0.6), squad: A[5] === 'squad', seed: +(A[6] || 1) })) console.log(JSON.stringify(q)); else for (let s = 1; s <= +(A[2] || 6); s++) { const a = performance.now(), r = play({ seed: s, skill: +(A[3] || 0.6), level: A[4], threat: +(A[5] || 1), squad: A[6] === 'squad' }), q = r.score; console.log(`seed ${s}: ${r.over} step ${r.step} ${r.t}s deaths ${r.deaths} kills ${q.kills} acc ${(q.acc * 100) | 0}% plates ${q.plates} flank ${q.flank} broke ${q.broke} took ${q.took | 0} grade ${q.grade} ${q.pts} finds ${r.S.finds.length}  (${((performance.now() - a) / 1000).toFixed(1)}s)  ${r.log.join(' | ')}`); if (s === 1) console.log(JSON.stringify(r.kinds)); } }
