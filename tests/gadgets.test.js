@@ -1,0 +1,5 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { Sim } from '../src/sim/sim.js';
+const wait = (S, s) => { for (let i = 0; i < s * 30; i++) S.update(1 / 30, { mx: 0, my: 0 }); };
+test('the healing station gives armour back to whoever stands in the ring', () => { const S = new Sim({ level: 'agent', gads: ['aid', 'hunter'], seed: 3 }); S.foes = []; S.me.gadget(0); wait(S, 1.7); const q = S.kit.find((k) => k.k === 'aid'); assert.ok(q, 'it lands'); S.me.x = q.x + 1; S.me.z = q.z; S.me.y = q.y; S.me.arm = 10; S.me.hurtAt = S.t; wait(S, 2); assert.ok(S.me.arm > 25); });
+test('the hunter drone flies beside you and goes home', () => { const S = new Sim({ level: 'agent', gads: ['aid', 'hunter'], seed: 3 }); S.me.gadget(1); wait(S, 1); assert.ok(S.kit.some((k) => k.k === 'hunter')); S.foes = []; wait(S, 28); assert.ok(!S.kit.some((k) => k.k === 'hunter')); });
+test('nothing at the command post shoots at you', () => { const S = new Sim({ mission: 'base', squad: true, seed: 1 }); const a = S.me.arm; wait(S, 20); assert.equal(S.me.arm, a); assert.equal(S.over || '', ''); });
