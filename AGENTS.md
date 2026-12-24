@@ -13,6 +13,7 @@ Plain JavaScript modules, three.js and Vite. Pushing to `main` deploys to produc
 
 ## Where things are
 - `src/sim/missions.js` the missions as data (parts, who comes when, story); `src/maps.js` every place: `src/level.js` the block, `src/maps/stack.js` Car Park 9, `src/maps/base.js` the command post (a mission that is `calm`). Each place has a drawing file in `src/gfx/` and its own light: `node tools/bake.mjs stack|base` after moving walls or lamps.
+- `src/war.js` keeps score of the city war (who holds what, orders, threat, commanders, tries); `src/sim/ops.js` makes a fight out of an order; `src/gfx/table.js` is the 3D war map, `src/gfx/beacon.js` the beacon and its ring. Each mode keeps two fights you left (`save.parts`: war, free, cwar, cfree).
 - `src/sim/lines.js` everything that is said; `src/talk.js` who speaks when (a queue in game time); `tools/voices.py FOLDER [speakers]` records the lines with the free Kokoro voices into `public/audio/voices.*`.
 - `src/sim/guns.js` guns and the four gadgets (any two are carried).
 - `src/level.js` the block, as solids with colours and patterns; `src/world.js` walls, floors, cover places, paths, breaking.
@@ -27,7 +28,7 @@ x east, z south, y up. Water is at 0, dry ground 0.35, void deck 0.5, first corr
 
 ## Looking and testing
 - `node scripts/play.mjs plan.json [desk|phone|pad] [url]` steps the real game and takes pictures; `node scripts/look.mjs` for the place alone.
-- `node tests/bot.mjs SEEDS SKILL LEVEL THREAT` lets a pretend player fight without drawing (add `squad`, then a mission id such as `stack`); `node tests/bot.mjs career 6 0.7 squad 1` plays threat after threat, wearing the best finds. Skill 0.6 should win on Agent, and with a few falls on Veteran and at threat 6.
+- `node tests/bot.mjs SEEDS SKILL LEVEL THREAT` lets a pretend player fight without drawing (add `squad`, then a mission id such as `stack`); `node tests/bot.mjs career 6 0.7 squad 1` plays threat after threat, wearing the best finds. `node tests/war.mjs THREAT squad|solo LEVEL KIND PLACE` does the same for the city war (`CHIEF=hawk` picks a commander). Skill 0.6 should win on Agent, and with a few falls on Veteran and at threat 6.
 
 ## What the owner wants
 Real 3D, believable shapes slightly stylised, smooth on the phone. Heavy guns that are easy to control. No high ringing sounds. Menus hold still. Plain words. Own names only, nothing from other games. No generated songs without asking.

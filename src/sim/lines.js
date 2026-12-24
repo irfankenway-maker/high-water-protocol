@@ -1,5 +1,5 @@
 // Everything that is said, with who says it. tools/voices.py records each line; the key is also the name of the recording.
-// Speakers: ops (the woman on the radio), mei, dev, rask, voss, and the soldiers s1 to s3.
+// Speakers: ops (the woman on the radio), mei, dev, rask, voss, the five commanders of the city war, and the soldiers s1 to s3.
 export const VOICE = {
   // Ops, at the start of each part
   'block.0': ['ops', 'Start that pump and the whole estate drains. Corvane keeps it off.'],
@@ -15,6 +15,21 @@ export const VOICE = {
   'stack.4': ['ops', 'Mast is down. Major Voss is coming for you himself. Two generators feed his shield.'],
   'stack.won': ['ops', 'Every Corvane channel just went silent. That was you. Come home.'],
   pumped: ['ops', 'The water is going down. One man left to stop.'], relay: ['ops', 'One relay dark. Find the other.'], gen1: ['ops', 'One generator gone. His shield is weaker. Find the second.'], gen0: ['ops', 'Shield is down. Hit him now.'], again: ['ops', 'You’re still with us. Take a breath, then go again.'], low: ['ops', 'Your armour is gone. Get behind something.'],
+  // the city war: what has to be done, and how it ended
+  'war.clear.0': ['ops', 'They hold it and they feel safe. Use that. First shot is yours.'], 'war.clear.1': ['ops', 'Small garrison, no alarm yet. Pick your wall before you start.'], 'war.clear.2': ['ops', 'Empty that place. After that we light it.'],
+  'war.stores.0': ['ops', 'Three piles of ammunition, all of it Corvane’s. Set a charge on each.'], 'war.stores.1': ['ops', 'Burn their stores and they fight with what is in their pockets.'], 'war.store': ['ops', 'That was loud. Next one.'],
+  'war.hold.0': ['ops', 'Light the beacon. While it stands, people know who holds this street.'], 'war.hold.1': ['ops', 'Stay in the ring until it burns by itself. They will come.'],
+  'war.guard.0': ['ops', 'Our people are inside. Keep Corvane off that beacon.'], 'war.guard.1': ['ops', 'Here they come. If the light goes out, we lose the place.'], 'war.guard.2': ['ops', 'More of them. Hold the ring.'],
+  'war.boss.0': ['ops', 'That’s the commander. Take him, and the rest go home.'], 'war.boss.1': ['ops', 'There he is. Read how he fights, then answer it.'],
+  'war.night': ['ops', 'It’s dark out there. Good. They see less than you do.'], 'war.stand': ['ops', 'This is everything they have left. Hold this and the estate is ours.'], 'war.bare': ['ops', 'His drones are gone. Now.'],
+  'war.lit.0': ['ops', 'I can see it from here. Beautiful.'], 'war.lit.1': ['ops', 'Beacon is lit. Windows are opening all along the block.'],
+  'war.won.0': ['ops', 'That place is ours. Come home, there is tea.'], 'war.won.1': ['ops', 'One more light on the water. Well done.'], 'war.won.held.0': ['ops', 'They are pulling back. The light is still on.'], 'war.won.held.1': ['ops', 'You held it. Nobody had to leave tonight.'], 'war.won.boss.0': ['ops', 'Commander down. They will argue over who replaces him.'], 'war.won.boss.1': ['ops', 'He is finished. That buys us days.'],
+  // the five kinds of commander
+  'wall.in': ['wall', 'Nothing you carry goes through this.'], 'wall.call': ['wall', 'Close up! Behind me!'], 'wall.trick': ['wall', 'Look. As good as new.'], 'wall.die': ['wall', 'It was holding. It was holding.'],
+  'mortar.in': ['mortar', 'I have measured every wall on this street.'], 'mortar.shell': ['mortar', 'Shells, on that wall. Now.'], 'mortar.call': ['mortar', 'Keep them still for me!'], 'mortar.die': ['mortar', 'Bad sums. Bad sums.'],
+  'keeper.in': ['keeper', 'My machines have watched you all morning.'], 'keeper.trick': ['keeper', 'Up. All of you, up.'], 'keeper.call': ['keeper', 'Somebody cover the launch!'], 'keeper.die': ['keeper', 'Let them land. Let them rest.'],
+  'hawk.in': ['hawk', 'I only need you to look out once.'], 'hawk.call': ['hawk', 'They found me. Get between us!'], 'hawk.die': ['hawk', 'Good shot.'],
+  'blade.in': ['blade', 'You like walls. I like the other side of them.'], 'blade.call': ['blade', 'With me, both sides!'], 'blade.die': ['blade', 'Too slow. For once, too slow.'],
   // at the command post
   'base.mei.0': ['mei', 'You look tired. Sit down for once.'], 'base.mei.1': ['mei', 'The map is up. Pick a place and I’ll be there.'], 'base.mei.2': ['mei', 'Block two one seven has lights again. Children were playing in the corridor.'], 'base.mei.3': ['mei', 'I used to take this line to work. Every morning, seven fifteen.'],
   'base.mei.4': ['mei', 'Their radios are still quiet. That mast was a good morning’s work.'],

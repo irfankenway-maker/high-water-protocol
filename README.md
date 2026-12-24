@@ -11,7 +11,9 @@ A third-person cover shooter in a flooded Singapore. A private army has taken bl
 - Finds in four rarities, six sets, talents and nine items there is only one of. The game says what is better, and why.
 - An agent you make yourself, and two squadmates who fight, heal, take orders and get you up.
 
-This is stage 2: one block, one fight, and everything you can wear in it.
+- A city war over six places: take them, raid their stores, hunt five kinds of commander, by day, night and storm. They come back for what you hold.
+
+This is stage 4: the first district with two missions, a command post and the city war.
 
 ## Run it
 

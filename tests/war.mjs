@@ -1,0 +1,5 @@
+// Every kind of fight of the city war at every place, with the pretend player: node tests/war.mjs [threat] [squad] [level] [kind] [place]
+import { play } from './bot.mjs';
+import { PLACES, CHIEFS, TWISTS } from '../src/sim/ops.js';
+const [, , th = '1', sq = 'squad', level = 'agent', only, at] = process.argv, C = Object.keys(CHIEFS), T = [null, ...Object.keys(TWISTS)]; let i = 0;
+for (const id of PLACES) for (const kind of ['take', 'raid', 'hunt', 'defend', 'stand']) { i++; if ((only && only !== '-' && only !== kind) || (at && at !== id)) continue; const a = performance.now(), op = { id, kind, hour: 'day', twist: T[i % 6], seed: i, threat: +th, chief: kind === 'hunt' || kind === 'stand' ? { name: 'Harrow', title: 'Captain', rank: 1, kind: process.env.CHIEF || C[(i + Math.floor(i / 5)) % 5] } : null }, r = play({ seed: i, skill: 0.6, level, threat: +th, squad: sq === 'squad', op, max: 700 }); console.log(`${id} ${kind} ${op.chief?.kind || ''} ${op.twist || ''}: ${r.over} step ${r.step} ${r.t}s falls ${r.deaths} kills ${r.score.kills} left ${r.S.alive} (${((performance.now() - a) / 1000).toFixed(1)}s) ${r.log.slice(-3).join(' | ')}`); }
