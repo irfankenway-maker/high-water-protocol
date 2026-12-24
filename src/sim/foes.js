@@ -8,6 +8,7 @@ export const KINDS = {
   sniper: { name: 'Marksman', hp: 40000, plates: { head: 9000 }, near: 24, far: 60, walk: 2.3, run: 4.2, dmg: 74, rpm: 60, burst: [1, 1], gap: [2.4, 3.6], acc: 0.95, gun: 'long', snd: 'battle' },
   voss: { name: 'Major Voss', hp: 430000, plates: { chest: 110000, head: 90000 }, near: 9, far: 20, walk: 1.9, run: 2.7, dmg: 6, rpm: 700, burst: [22, 34], gap: [1.1, 1.7], acc: 0.32, gun: 'lmg', snd: 'lmg', boss: 1 },
   drone: { name: 'Drone', hp: 30000, plates: {}, near: 6, far: 13, walk: 3.4, run: 5, dmg: 4.2, rpm: 520, burst: [4, 7], gap: [1.5, 2.6], acc: 0.4, gun: 'smg', snd: 'smg' },
+  target: { name: 'Steel target', hp: 90000, plates: {}, near: 9, far: 9, walk: 1, run: 1, dmg: 0, rpm: 1, burst: [1, 1], gap: [9, 9], acc: 0, gun: 'carb', snd: 'rifle' },
   heavy: { name: 'Captain Rask', hp: 400000, plates: { chest: 130000, head: 80000, pack: 45000 }, near: 6, far: 16, walk: 1.55, run: 2.1, dmg: 6.5, rpm: 640, burst: [26, 40], gap: [1.2, 1.8], acc: 0.3, gun: 'lmg', snd: 'lmg', boss: 1 },
 };
 let uid = 1;
@@ -100,7 +101,7 @@ export class Foe {
   hit(h, d, dmg, o = {}) {
     if (this.dead || !(o.me || o.turret || o.blast || o.mate)) return false; const S = this.sim, f = [Math.sin(this.yaw), Math.cos(this.yaw)]; if (this.calm) { dmg *= 2.2; S.alert(this); }
     const front = d[0] * f[0] + d[2] * f[1] < 0; let part = h.part, kind = 'body', n = dmg; if (o.pierce && part === 'shield') part = 'torso'; this.supp = Math.min(1.7, this.supp + 0.16);
-    n *= this.guard; if (part === 'shield') { this.sh -= dmg * (o.blast ? 1.5 : 1) * (o.plate || 1); S.ev('hit', { f: this, p: h.p, n: 0, dmg, kind: 'shield', me: o.me, d }); if (this.sh <= 0) { this.sh = 0; this.stun = 2; this.say('shield'); S.stat.plates++; S.ev('plate', { f: this, part: 'shield', p: h.p, d, turret: o.turret }); S.broke(o); } return true; }
+    n *= this.guard; if (this.mark > S.t) n *= 1.25; if (part === 'shield') { this.sh -= dmg * (o.blast ? 1.5 : 1) * (o.plate || 1); S.ev('hit', { f: this, p: h.p, n: 0, dmg, kind: 'shield', me: o.me, d }); if (this.sh <= 0) { this.sh = 0; this.stun = 2; this.say('shield'); S.stat.plates++; S.ev('plate', { f: this, part: 'shield', p: h.p, d, turret: o.turret }); S.broke(o); } return true; }
     if (o.blast && this.sh > 0) { this.sh -= dmg * 0.7; if (this.sh <= 0) { this.sh = 0; S.ev('plate', { f: this, part: 'shield', p: h.p, d, turret: o.turret }); } n *= 0.4; }
     if (part === 'head') { n *= o.head || 1.5; kind = 'head'; if (o.me && !o.blast && !o.turret) S.stat.heads++; } else if (part === 'legs') n *= 0.8; else if (part === 'pack') { n *= 1.5; kind = 'weak'; }
     const pk = part === 'head' ? 'head' : part === 'pack' ? 'pack' : part === 'torso' && front ? 'chest' : null; if (pk && this.plates[pk] > 0 && !(o.pierce && pk !== 'pack')) { this.plates[pk] -= n * (o.plate || 1); if (pk !== 'pack') { kind = 'armour'; n *= 0.42; } if (this.plates[pk] <= 0) { this.plates[pk] = 0; S.stat.plates++; S.ev('plate', { f: this, part: pk, p: h.p, d, turret: o.turret }); this.flinch = 1; S.broke(o); if (pk === 'pack') { S.blast([this.x - f[0] * 0.4, this.y + 1.1, this.z - f[1] * 0.4], 3.2, 20, { foes: 0.9, me: 1 }); this.stun = Math.max(this.stun, 3); if (this.dead) return true; } else if (!this.K.boss) this.stun = Math.max(this.stun, 0.35); } }

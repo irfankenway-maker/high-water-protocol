@@ -8,6 +8,7 @@ import { Player } from './player.js';
 import { Foe, KINDS } from './foes.js';
 import { Drone } from './drone.js';
 import { Mate } from './mate.js';
+import { Board } from './board.js';
 import { roll } from '../gear.js';
 import { GADGETS } from './guns.js';
 export const LEVELS = { story: { name: 'Story', dmg: 0.45, hp: 0.8, brave: 0.7 }, agent: { name: 'Agent', dmg: 1, hp: 1, brave: 1 }, veteran: { name: 'Veteran', dmg: 1.45, hp: 1.2, brave: 1.25 } };
@@ -17,6 +18,7 @@ export class Sim {
   get all() { return this.mates.length ? [...this.foes, ...this.mates] : this.foes; }
   ev(k, o = {}) { this.events.push([k, o]); }
   spawn(kind, x, z, y = 0, o = {}) { const f = new (kind === 'drone' ? Drone : Foe)(this, kind, x, z, y, o); this.foes.push(f); return f; }
+  board(x, z, y, slide) { this.foes.push(new Board(this, x, z, y, slide)); }
   get alive() { return this.foes.filter((f) => !f.dead).length; }
   // ---- the story of the fight, step by step. What happens in each part stands in missions.js
   begin(s) {
@@ -58,6 +60,13 @@ export class Sim {
   crack(b, dmg, p, d) { if (b.gone) return; if (this.w.damage(b, dmg)) { this.stat.broke++; this.ev('break', { b, p, d }); this.w.covers(); for (const f of this.foes) if (f.cov?.b === b) f.cov = null; if (this.me.cover?.b === b) this.me.leave(); } else this.ev('crack', { b, p, k: 1 - b.hp / b.full }); }
   // ---- thrown things and blasts
   throw(k, from, to, mate) { const l = Math.hypot(to[0] - from[0], to[2] - from[2]), T = clamp(l / 13, 0.35, 0.95), v = [(to[0] - from[0]) / T, (to[1] - from[1]) / T + 4.9 * T, (to[2] - from[2]) / T]; this.flying.push({ k, p: [...from], v, T, t: 0, to, mate }); this.ev('toss', { k }); }
+  // Your own drone leaves your hand and stays above your shoulder.
+  release(m) { const D = GADGETS.hunter, p = m.muzzle(); for (const q of this.kit) if (q.k === 'hunter') q.t = D.life - 0.01; this.kit.push({ k: 'hunter', x: p[0], y: p[1], z: p[2], vx: 0, vz: 0, t: 0, hp: 1, yaw: m.yaw, pitch: 0, wait: 0.8, D }); this.ev('release', { p }); }
+  hunt(g, dt) {
+    const m = this.me, D = g.D, w = this.w, s = m.side >= 0 ? 1 : -1, c = Math.cos(m.yaw), n = Math.sin(m.yaw), top = m.y + 2.3; let k = 1; const X = -c * 1.25 * s + n * 0.5, Z = n * 1.25 * s + c * 0.5; while (k > 0.1 && !w.clear(m.x, top, m.z, m.x + X * k, top, m.z + Z * k)) k -= 0.22; const tx = m.x + X * Math.max(0, k - 0.1), tz = m.z + Z * Math.max(0, k - 0.1), e = Math.min(1, dt * 3.4), ox = g.x, oz = g.z; g.x += (tx - g.x) * e; g.z += (tz - g.z) * e; g.y += (top + Math.sin(this.t * 2.1) * 0.08 - g.y) * Math.min(1, dt * 3); g.vx = (g.x - ox) / Math.max(dt, 1e-4); g.vz = (g.z - oz) / Math.max(dt, 1e-4);
+    if ((g.look = (g.look || 0) - dt) <= 0) { g.look = 0.25; for (const f of this.foes) if (!f.dead && Math.hypot(f.x - g.x, f.z - g.z) < D.sight) { if (!(f.mark > this.t)) this.ev('marked', { f }); f.mark = this.t + 1.2; } const d = m.dir(), C = m.cam; let best = null, bs = 1e9; for (const f of this.foes) { if (f.dead) continue; const x = f.x - C.x, y = f.y + 1 + f.h - C.y, z = f.z - C.z, l = Math.hypot(x, y, z); if (l > D.range + 3 || !w.clear(g.x, g.y, g.z, f.x, f.y + f.h + (f.low > 0.5 ? 0.95 : 1.35), f.z)) continue; const q = Math.acos(clamp((x * d[0] + y * d[1] + z * d[2]) / l, -1, 1)) * 14 + l * 0.35 - (f === this.focus ? 9 : 0); if (q < bs) { bs = q; best = f; } } g.foe = best; }
+    const f = g.foe && !g.foe.dead ? g.foe : null; g.wait -= dt; const ty = f ? Math.atan2(f.x - g.x, f.z - g.z) : m.yaw; g.yaw += clamp(Math.atan2(Math.sin(ty - g.yaw), Math.cos(ty - g.yaw)), -dt * 6, dt * 6); if (!f || g.wait > 0 || Math.abs(Math.atan2(Math.sin(ty - g.yaw), Math.cos(ty - g.yaw))) > 0.15) return; g.wait = 60 / D.rpm; g.burst = (g.burst || 0) + 1; if (g.burst > 5) { g.burst = 0; g.wait = 0.7; } const p = Math.atan2(f.y + f.h + (f.low > 0.5 ? 0.85 : 1.2) - g.y + 0.15, Math.hypot(f.x - g.x, f.z - g.z)), a = g.yaw + (Math.random() - 0.5) * 0.03, d = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], o = [g.x + d[0] * 0.4, g.y - 0.15, g.z + d[2] * 0.4], h = this.trace(o, d, 60); this.strike(h, d, D.dmg * (1 + m.B.gad) * this.lift, { me: 1, turret: 1, head: 1.3, push: 0.3 }); this.ev('shot', { turret: g, from: o, ends: [h.p] });
+  }
   nade(f, to) { const from = [f.x, f.y + 1.7, f.z], l = Math.hypot(to[0] - from[0], to[2] - from[2]), T = clamp(l / 11, 0.6, 1.5), v = [(to[0] - from[0]) / T, (to[1] - from[1]) / T + 4.9 * T, (to[2] - from[2]) / T]; this.bombs.push({ p: from, v, T, t: 0, fuse: T + 1.7, to }); this.ev('nade', { f, to }); }
   blast(p, r, dmg, o = {}) {
     this.ev('blast', { p, r, ...o }); const hit = (x, y, z) => { const d = Math.hypot(x - p[0], y - p[1], z - p[2]); return d > r ? 0 : this.w.clear(p[0], p[1] + 0.35, p[2], x, y, z) ? 1 - (d / r) * 0.65 : 0.12; };
@@ -93,6 +102,7 @@ export class Sim {
     for (const g of this.kit) {
       g.t += dt; const D = g.D; if (g.t > D.life || g.hp <= 0) { g.done = 1; this.ev('kitgone', { g }); continue; }
       if (g.k === 'mine') { if (g.t > 0.6) for (const f of this.foes) if (!f.dead && Math.abs(f.y - g.y) < 1.6 && Math.hypot(f.x - g.x, f.z - g.z) < D.reach + (g.wet && this.w.wet(f.x, f.z, f.y) ? 1.6 : 0)) { g.done = 1; this.shock([g.x, g.y + 0.15, g.z], g.wet); break; } }
+      else if (g.k === 'aid') { for (const q of this.team) if (!q.dead && !q.down && Math.hypot(q.x - g.x, q.z - g.z) < D.r && Math.abs(q.y - g.y) < 1.6) { q.mend(D.mend * dt * (1 + this.me.B.gad)); if (q === this.me) { q.hp = Math.min(q.hpM, q.hp + 6 * dt); g.on = this.t; } } } else if (g.k === 'hunter') this.hunt(g, dt);
       else { let best = null, bd = D.range; for (const f of this.foes) { if (f.dead) continue; const d = Math.hypot(f.x - g.x, f.z - g.z); if (d < bd && this.w.clear(g.x, g.y + 0.75, g.z, f.x, f.y + f.h + (f.low > 0.5 ? 0.95 : 1.35), f.z)) { bd = d; best = f; } } g.foe = best; g.wait -= dt; if (best) { const ty = Math.atan2(best.x - g.x, best.z - g.z), tp = Math.atan2(best.y + best.h + (best.low > 0.5 ? 0.85 : 1.2) - g.y - 0.75, bd); let e = ty - g.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); g.yaw += clamp(e, -dt * 5, dt * 5); g.pitch += clamp(tp - g.pitch, -dt * 3, dt * 3); if (g.wait <= 0 && Math.abs(e) < 0.12) { g.wait = 60 / D.rpm; g.burst = (g.burst || 0) + 1; if (g.burst > 9) { g.burst = 0; g.wait = 0.5; } const s = 0.018, a = g.yaw + (Math.random() - 0.5) * s * 2, p = g.pitch + (Math.random() - 0.5) * s * 2, d = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], o = [g.x + d[0] * 0.4, g.y + 0.75, g.z + d[2] * 0.4], h = this.trace(o, d, 60); this.strike(h, d, D.dmg * (g.mate ? 0.8 : 1 + this.me.B.gad) * this.lift, { me: 1, turret: 1, head: 1.3, push: 0.4 }); this.ev('shot', { turret: g, from: o, ends: [h.p] }); } } else g.yaw += Math.sin(g.t * 0.8) * dt * 0.5; }
     } this.kit = this.kit.filter((g) => !g.done);
     for (const b of this.L.boxes) { const m = this.me; if (b.wait > 0) b.wait -= dt; else if (Math.hypot(b.x - m.x, b.z - m.z) < 1.9 && Math.abs(b.y - m.y) < 1.5 && !m.dead && (m.kits < m.kitM || m.guns.some((g) => g.left < g.spare * 0.7))) { this.fill(); b.wait = 45; this.ev('box', { b }); } }

@@ -54,6 +54,12 @@ export const MISSIONS = {
       }
     },
   },
+  // Not a fight: the command post. Things to use, targets to shoot, people to talk to.
+  base: {
+    name: 'Command post', map: 'base', place: 'Tasek Lama station, sealed since the flood', text: '', won: '', done: '', boss: '', swing: '', subs: ['', '', '', '', ''], bar: 9, calm: 1,
+    begin(S) { S.goal = 'Command post'; S.storm = 0; for (const [x, z, k] of S.L.targets) S.board(x, z, DECK, k); },
+    story(S, dt) { const m = S.me; let b = null; for (const q of S.L.spots) if (Math.hypot(q.x - m.x, q.z - m.z) < q.r) b = q; if (!S.use) S.let = 1; if (S.hold(dt * 4, !!b && !!S.let, b?.what)) { S.let = 0; S.ev('open', { k: b.k }); } },
+  },
 };
 export const ORDERM = ['block', 'stack'];
 export { VOICE };

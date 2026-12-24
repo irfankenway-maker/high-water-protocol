@@ -15,6 +15,9 @@ export const VOICE = {
   'stack.4': ['ops', 'Mast is down. Major Voss is coming for you himself. Two generators feed his shield.'],
   'stack.won': ['ops', 'Every Corvane channel just went silent. That was you. Come home.'],
   pumped: ['ops', 'Water is going down. Well done. One left.'], relay: ['ops', 'One relay dark. Find the other.'], gen1: ['ops', 'One generator gone. His shield is weaker. Find the second.'], gen0: ['ops', 'Shield is down. Hit him now.'], again: ['ops', 'You’re still with us. Take a breath, then go again.'], low: ['ops', 'Your armour is gone. Get behind something.'],
+  // at the command post
+  'base.mei.0': ['mei', 'You look tired. Sit down for once.'], 'base.mei.1': ['mei', 'The map is up. Pick a place and I’ll be there.'], 'base.mei.2': ['mei', 'Block two one seven has lights again. Children were playing in the corridor.'], 'base.mei.3': ['mei', 'I used to take this line to work. Every morning, seven fifteen.'],
+  'base.dev.0': ['dev', 'I cleaned your rifle. You’re welcome.'], 'base.dev.1': ['dev', 'Carry two gadgets, not one. Mix them. Surprise them.'], 'base.dev.2': ['dev', 'Range is open. Head shots still count double in my book.'], 'base.dev.3': ['dev', 'The pumps upstairs hold about a metre. After that, we swim.'],
   // captains
   'rask.in': ['rask', 'You turned on my pump. I will turn it off with your body.'], 'rask.call': ['rask', 'Breachers, on me!'], 'rask.die': ['rask', 'The water comes back. It always does.'],
   'voss.in': ['voss', 'Do you know how many people that mast kept in order?'], 'voss.shell': ['voss', 'Mortars, on that wall.'], 'voss.call': ['voss', 'All drones, to me. Now!'], 'voss.die': ['voss', 'Somebody has to be in charge.'],
