@@ -38,7 +38,7 @@ export class World {
     }
   }
   ramp(x, z) { return this.L.ramps.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1); }
-  cell(x, z, y = 0) { const i = clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1), j = clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1); return (y > HIGH ? N : 0) + j * NX + i; }
+  cell(x, z, y = 0) { const i = clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1), j = clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1); const n = j * NX + i; if (y > 2.2 && y < 4.4 && this.G) { const a = this.G[n], b = this.G[n + N]; if (a > -5 && b > -5) return Math.abs(b - y) < Math.abs(a - y) ? n + N : n; if (b > -5 && Math.abs(b - y) < 0.9) return n + N; if (a > -5 && Math.abs(a - y) < 0.9) return n; } return (y > HIGH ? N : 0) + n; }
   spot(c) { const k = c >= N ? 1 : 0, q = c - k * N; return { x: EDGE.x0 + ((q % NX) + 0.5) * CELL, z: EDGE.z0 + (Math.floor(q / NX) + 0.5) * CELL, y: this.G[c], up: k }; }
   // the nearest square one can stand on
   stand(x, z, y = 0) { const c = this.cell(x, z, y); if (this.G[c] > -5) return c; let best = -1, bd = 1e9; const k = c >= N ? N : 0, q = c - k, i = q % NX, j = Math.floor(q / NX); for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= NX || J >= NZ) continue; const m = k + J * NX + I, d = a * a + b * b; if (this.G[m] > -5 && d < bd) { bd = d; best = m; } } return best; }

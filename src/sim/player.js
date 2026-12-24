@@ -69,7 +69,7 @@ export class Player {
     } else {
       this.sprint = (inp.sprint || this.sprint) && my > 0.35 && ml > 0.5 && !aim && !fire && !this.load; sp = (aim ? AIMWALK : this.sprint ? SPRINT : WALK) * ml * (this.kit ? 0.6 : 1); if (ml > 0.05) { dx = wx / ml; dz = wz / ml; } const want = aim || fire || S.t - this.shotAt < 0.7 ? this.yaw : ml > 0.1 ? Math.atan2(dx, dz) : this.face; this.face = turn(this.face, want, dt * 11);
     }
-    const wet = this.w.wet(this.x, this.z, this.y); this.wet = wet; if (wet && !this.B.T.heron) sp *= this.w.low < -0.3 ? 0.7 : 0.88;
+    const wet = this.w.wet(this.x, this.z, this.y); this.wet = wet; if (wet && !this.B.T.heron) sp *= this.w.low < -0.15 ? 0.5 : 0.88;
     const k = ease(this.cover ? 20 : 11, dt); this.vx = lerp(this.vx, dx * sp, k); this.vz = lerp(this.vz, dz * sp, k); if (this.glide) { this.vx = -this.glide.x / this.glide.T; this.vz = -this.glide.z / this.glide.T; } if (!this.cover) this.tread(this.vx * dt, this.vz * dt); this.moving = Math.hypot(this.vx, this.vz);
     // ground
     const g = this.w.ground(this.x, this.z, this.y + 0.05); if (g < this.y - 0.6) { this.vy -= 14 * dt; this.y = Math.max(g, this.y + this.vy * dt); } else { this.vy = 0; this.y += (g - this.y) * ease(16, dt); }
@@ -97,7 +97,7 @@ export class Player {
   at(x, z) { const c = this.cover, k = this.w.wall(x, this.y, z, -c.nx, -c.nz, 0.9); if (!k) return null; return { ...k, l: k.r, r: k.l }; }
   find(dx, dz, reach = 2.1) { const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let best = null; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = this.w.wall(this.x, this.y, this.z, nx, nz, reach); if (!k) continue; const s = nx * dx + nz * dz - k.d * 0.4; if (!best || s > best.s) best = { s, nx: -nx, nz: -nz, d: k.d, high: k.high, l: k.r, r: k.l, b: k.b }; } return best && best.s > -0.55 ? best : null; }
   enter(c) { this.cover = { nx: c.nx, nz: c.nz, high: c.high, l: c.l, r: c.r, b: c.b }; const m = c.d - 0.42, ox = this.x + this.offX(), oz = this.z + this.offZ(); this.lean = 0; this.glide = null; this.w.move(this, -c.nx * m, -c.nz * m, 0.3, 1.2); const gl = Math.hypot(ox - this.x, oz - this.z); const d = [Math.sin(this.yaw), Math.cos(this.yaw)], s = d[0] * -c.nz + d[1] * c.nx; this.last = s >= 0 ? 1 : -1; if (c.l !== c.r) this.last = c.r ? 1 : -1; this.side = -this.last * this.flip(); this.sprint = false; this.pull = 0; if (gl > 0.12) { this.glide = { x: ox - this.x, z: oz - this.z, k: 1, t: 0, T: 0.13 + gl * 0.075 }; this.sim.ev('slide', {}); } else this.sim.ev('cover', {}); }
-  leave() { if (!this.cover) return; if (Math.abs(this.lean) > 0.1) this.w.move(this, this.leanX(), this.leanZ(), 0.3, 1.2); this.cover = null; this.lean = 0; }
+  leave() { if (!this.cover) return; if (Math.abs(this.lean) > 0.1) this.w.move(this, this.leanX(), this.leanZ(), 0.3, 1.2); this.cover = null; this.lean = 0; this.blind = false; }
   slide(s) { const c = this.cover, tx = -c.nz, tz = c.nx, ox = this.x, oz = this.z; this.w.move(this, tx * s, tz * s, 0.3, 1.2); if (!this.at(this.x, this.z)) { // around an outer corner if you keep pushing, otherwise stop at the edge
       this.x = ox; this.z = oz; } }
   // The wall the crosshair points at, for the long run
@@ -119,7 +119,7 @@ export class Player {
   cone() { const G = this.gun; return lerp(lerp(G.hip, G.aim, this.aimK), 0.075, this.blindK) + this.spread + (this.moving > 1 ? 0.008 : 0) * (1 - this.aimK * 0.6); }
   line() { const p = this.pitch + this.offB, y = this.yaw + this.offA, c = Math.cos(p); return [Math.sin(y) * c, Math.sin(p), Math.cos(y) * c]; }
   // ---- shooting: the crosshair says where, the muzzle says whether the way is free
-  muzzle() { const f = [Math.sin(this.yaw), Math.cos(this.yaw)], r = [-f[1], f[0]], h = this.blind ? (this.cover.high ? 1.35 : 1.32) : lerp(1.42, 0.98, this.crouch), s = this.blind && this.cover.high ? 0 : 0.16 * this.side; return [this.x + this.offX() + f[0] * 0.45 + r[0] * s, this.y + h, this.z + this.offZ() + f[1] * 0.45 + r[1] * s]; }
+  muzzle() { const f = [Math.sin(this.yaw), Math.cos(this.yaw)], r = [-f[1], f[0]], h = this.blind ? (this.cover?.high ? 1.35 : 1.32) : lerp(1.42, 0.98, this.crouch), s = this.blind && this.cover?.high ? 0 : 0.16 * this.side; return [this.x + this.offX() + f[0] * 0.45 + r[0] * s, this.y + h, this.z + this.offZ() + f[1] * 0.45 + r[1] * s]; }
   shoot() {
     const S = this.sim, G = this.gun, c = this.cam; if (G.sig) return this.big(G); G.n--; this.wait = 60 / G.rpm; this.shotAt = S.t; S.stat.shots++; const cone = this.cone(), m = this.gunAt || this.muzzle(), d = this.line(), n = G.pellets || 1, ends = []; let any = false, hitF = null;
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * cone, rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw), ux = -Math.sin(this.yaw) * Math.sin(this.pitch), uy = Math.cos(this.pitch), uz = -Math.cos(this.yaw) * Math.sin(this.pitch), ca = Math.cos(a) * q, sa = Math.sin(a) * q, D = [d[0] + rx * ca + ux * sa, d[1] + uy * sa, d[2] + rz * ca + uz * sa], l = Math.hypot(...D); D[0] /= l; D[1] /= l; D[2] /= l;

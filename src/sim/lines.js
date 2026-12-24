@@ -20,7 +20,7 @@ export const VOICE = {
   'lantern.3': ['ops', 'Three years of medicine, upstairs in the medicine hall. Our people are packing. Hold the roof.'],
   'lantern.4': ['ops', 'Somebody big is walking up the road with an anchor on his back. They call him the Ferryman.'],
   'lantern.won': ['ops', 'Lantern Street has light, medicine and dry floors. Good work, agent.'],
-  gate1: ['ops', 'One gate shut. Find the other.'], surge: ['ops', 'Water’s coming in. Get up, off the road.'], sign: ['ops', 'Those chains stop everything. Get him under a sign, then shoot it down.'],
+  gate1: ['ops', 'One gate shut. Find the other.'], surge: ['ops', 'Water’s coming in. Get up, off the road.'], chains: ['ops', 'Those chains stop everything. He stands under the big signs to throw. That’s when you shoot one down.'],
   'ferry.in': ['ferry', 'Everybody pays to cross. You too.'], 'ferry.trick': ['ferry', 'Come here.'], 'ferry.call': ['ferry', 'Up, all of you. Out of the water!'], 'ferry.die': ['ferry', 'The tide always comes back.'],
   'base.mei.5': ['mei', 'Lantern Street is lit every night now. You can see it from the roof.'], 'base.dev.4': ['dev', 'The medicine you got out filled two rooms. Two rooms.'],
   pumped: ['ops', 'The water is going down. One man left to stop.'], relay: ['ops', 'One relay dark. Find the other.'], gen1: ['ops', 'One generator gone. His shield is weaker. Find the second.'], gen0: ['ops', 'Shield is down. Hit him now.'], again: ['ops', 'You’re still with us. Take a breath, then go again.'], low: ['ops', 'Your armour is gone. Get behind something.'],
