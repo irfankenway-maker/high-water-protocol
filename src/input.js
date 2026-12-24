@@ -4,7 +4,7 @@ import { pad, stick, isDown, B, setPad } from './pad.js';
 import { map } from './binds.js';
 import { clamp, wrap } from './util.js';
 const HOLD = 0.2, DECK = !!globalThis.window?.deck;
-const KEYS = { KeyR: 'reload', KeyQ: 'g1', KeyE: 'g2', KeyH: 'heal', Digit4: 'heal', KeyV: 'vault', KeyC: 'vault', KeyX: 'side', Digit1: 'gun1', Digit2: 'gun2', Digit3: 'gun3' };
+const KEYS = { KeyR: 'reload', KeyQ: 'g1', KeyE: 'g2', KeyH: 'heal', Digit4: 'heal', KeyV: 'vault', KeyC: 'vault', KeyX: 'side', KeyG: 'sig', Digit1: 'gun1', Digit2: 'gun2', Digit3: 'gun3' };
 export class Input {
   constructor(c, onpause) {
     this.c = c; this.live = false; this.k = new Set(); this.taps = new Set(); this.btn = {}; this.mouse = [0, 0]; this.tk = [0, 0]; this.aimOn = false; this.run = false; this.hold = {}; this.turn = 0; this.onpause = onpause; this.edit = false;
@@ -35,7 +35,7 @@ export class Input {
   }
   read(dt, sim) {
     const P = sim.me, S = save.set, T = this.taps, k = this.k, I = { mx: 0, my: 0, swap: 0 }, inv = S.invert ? -1 : 1, zoom = 1 - P.aimK * (1 - (0.72 / Math.sqrt(P.gun.zoom)) * S.aimLook), slow = this.help(dt, sim); let dy = 0, dp = 0, cov = false, use = false;
-    if (this.dev === 'pad') { const [lx, ly] = stick(0), [rx, ry] = stick(2, 0.1), l = Math.hypot(rx, ry), c = l ? Math.pow(l, 1.7) / l : 0, h = pad.hit; I.mx = lx; I.my = -ly; this.turn += ((l > 0.93 ? 1 : 0) - this.turn) * Math.min(1, dt * 3); dy = -rx * c * (2.7 + 1.5 * this.turn * (1 - P.aimK)) * S.look * zoom * slow * dt; dp = -ry * c * 1.9 * S.look * zoom * slow * dt * inv; for (const j of ['g1', 'g2', 'heal', 'swap', 'side', 'gun1', 'gun2', 'gun3', 'vault', 'reload']) if (h[map[j]]) T.add(j); if (h[map.sprint]) this.run = !this.run; if (Math.hypot(lx, ly) < 0.3 || (-ly < 0.2 && !P.cover)) this.run = false; if (h[map.aim]) this.aimOn = !this.aimOn; I.aim = S.aimHold ? isDown(map.aim) : this.aimOn; I.fire = isDown(map.fire); cov = isDown(map.cover); use = isDown(map.reload); if (h[B.MENU]) this.onpause(); I.sprint = this.run; }
+    if (this.dev === 'pad') { const [lx, ly] = stick(0), [rx, ry] = stick(2, 0.1), l = Math.hypot(rx, ry), c = l ? Math.pow(l, 1.7) / l : 0, h = pad.hit; I.mx = lx; I.my = -ly; this.turn += ((l > 0.93 ? 1 : 0) - this.turn) * Math.min(1, dt * 3); dy = -rx * c * (2.7 + 1.5 * this.turn * (1 - P.aimK)) * S.look * zoom * slow * dt; dp = -ry * c * 1.9 * S.look * zoom * slow * dt * inv; if (h[map.swap] && (P.out || P.charge >= 1)) { this.yT = 0.001; h[map.swap] = 0; } if (this.yT) { if (isDown(map.swap)) { this.yT += dt; if (this.yT > 0.28) { this.yT = 0; T.add('sig'); } } else { this.yT = 0; T.add('swap'); } } for (const j of ['g1', 'g2', 'heal', 'swap', 'side', 'gun1', 'gun2', 'gun3', 'vault', 'reload']) if (h[map[j]]) T.add(j); if (h[map.sprint]) this.run = !this.run; if (Math.hypot(lx, ly) < 0.3 || (-ly < 0.2 && !P.cover)) this.run = false; if (h[map.aim]) this.aimOn = !this.aimOn; I.aim = S.aimHold ? isDown(map.aim) : this.aimOn; I.fire = isDown(map.fire); cov = isDown(map.cover); use = isDown(map.reload); if (h[B.MENU]) this.onpause(); I.sprint = this.run; }
     else if (this.dev === 'touch') { I.mx = this.tk[0]; I.my = this.tk[1]; const g = 0.0026 * S.look * zoom * slow; dy = -this.mouse[0] * g; dp = -this.mouse[1] * g * 0.85 * inv; I.aim = this.aimOn; I.fire = !!this.btn.fire || !!this.btn.tapFire; cov = !!this.btn.cover; use = !!this.btn.use; I.sprint = this.run; if (this.run && this.aimOn && !P.cover) this.aimOn = false; }
     else { const d = (a, b) => k.has(a) || k.has(b), g = 0.0021 * S.look * zoom; I.mx = d('KeyD', 'ArrowRight') - d('KeyA', 'ArrowLeft'); I.my = d('KeyW', 'ArrowUp') - d('KeyS', 'ArrowDown'); I.sprint = d('ShiftLeft', 'ShiftRight'); dy = -this.mouse[0] * g; dp = -this.mouse[1] * g * inv; I.aim = S.aimHold ? !!this.btn.aim : this.aimOn; I.fire = !!this.btn.fire || !!this.btn.tapFire; cov = k.has('Space'); use = k.has('KeyF'); }
     // The order wheel: hold and push towards an order; a short press is the quick one.
@@ -43,8 +43,8 @@ export class Input {
     this.btn.tapFire = false; this.mouse = [0, 0]; this.mv = dy; P.yaw += dy; P.pitch = clamp(P.pitch + dp, -1.15, 1.15); this.sway = [dy, dp];
     // A wall within reach is taken the moment the button goes down, and so is stopping a run. In cover or in the open, a hold runs to the marked cover and a short press leaves cover.
     const H = this.hold; if (cov && !H.on) { H.on = 1; H.t = 0; H.done = 0; if (P.run || P.reach(I.mx, I.my)) { H.done = 1; I.cover = true; } } if (cov) { H.t += dt; if (!H.done && H.t > HOLD) { H.done = 1; if (P.target) { I.coverHold = true; this.aimOn = false; } else I.cover = true; } } else if (H.on) { H.on = 0; if (!H.done) I.cover = true; } this.cov = cov; P.fill = cov && !H.done && P.target ? Math.min(1, H.t / HOLD) : 0;
-    I.use = use; for (const j of ['g1', 'g2', 'heal', 'vault', 'reload', 'side']) I[j] = T.has(j); I.swap = T.has('gun1') ? 1 : T.has('gun2') ? 2 : T.has('gun3') ? 3 : T.has('swap') ? 10 : T.has('back') ? 11 : 0; T.clear(); return I;
+    I.use = use; for (const j of ['g1', 'g2', 'heal', 'vault', 'reload', 'side', 'sig']) I[j] = T.has(j); I.swap = T.has('gun1') ? 1 : T.has('gun2') ? 2 : T.has('gun3') ? 3 : T.has('swap') ? 10 : T.has('back') ? 11 : 0; T.clear(); return I;
   }
 }
 // Presses count once, however many small steps a frame has.
-export const rest = (I) => ({ ...I, cover: false, coverHold: false, g1: false, g2: false, heal: false, vault: false, reload: false, side: false, swap: 0, order: null });
+export const rest = (I) => ({ ...I, cover: false, coverHold: false, g1: false, g2: false, heal: false, vault: false, reload: false, side: false, sig: false, swap: 0, order: null });

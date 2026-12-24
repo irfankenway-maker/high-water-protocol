@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { MeshoptSimplifier as Simple } from 'meshoptimizer/meshopt_simplifier.module.js';
 import { named } from '../files.js';
+import { Shape } from './shape.js';
+import { P } from '../plan.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 const TYPE = { i2: Int16Array, u2: Uint16Array, i1: Int8Array, u1: Uint8Array };
 export const B = {};
@@ -45,6 +47,13 @@ const a_ = new V3(), b_ = new V3(), c_ = new V3(), q_ = new Q4(), r_ = new Q4(),
 export const between = (a, b, q) => q.setFromUnitVectors(a_.copy(a).normalize(), b_.copy(b).normalize());
 // Where an elbow or knee goes so that the end of the limb reaches its goal.
 export function elbow(S, T, la, lb, pole, out) { const d = c_.copy(T).sub(S); let D = d.length(); const M = (la + lb) * 0.998; if (D > M) { D = M; T.copy(S).addScaledVector(d.normalize(), M); } else d.divideScalar(D || 1); D = Math.max(D, Math.abs(la - lb) + 0.01); const x = (la * la - lb * lb + D * D) / (2 * D), h = Math.sqrt(Math.max(0, la * la - x * x)), p = pole.clone().addScaledVector(d, -pole.dot(d)); p.normalize(); return out.copy(S).addScaledVector(d, x).addScaledVector(p, h); }
+const FRONT = {}, DARK = 0x1b2124, IRON = 0x39434a, M = P.metal;
+const SHAPES = {
+  drum: (S) => { S.tube(0, 0.005, -0.7, 0.041, 0.041, 0.42, DARK, M, { ax: 'z', seg: 18 }); S.tube(0, 0.005, -0.705, 0.052, 0.052, 0.07, IRON, M, { ax: 'z', seg: 18 }); S.tube(0, 0.005, -0.66, 0.0535, 0.0535, 0.014, 0xffcf2e, 0, { ax: 'z', seg: 18 }); S.tube(0, -0.03, -0.3, 0.082, 0.082, 0.16, IRON, M, { ax: 'z', seg: 20 }); for (let i = 0; i < 6; i++) { const a = i * 1.047; S.tube(Math.sin(a) * 0.05, -0.03 + Math.cos(a) * 0.05, -0.312, 0.021, 0.021, 0.018, 0x11161a, M, { ax: 'z', seg: 10 }); S.box(Math.sin(a + 0.52) * 0.083 - 0.007, Math.sin(a + 0.52) * 0.083 + 0.007, -0.037 + Math.cos(a + 0.52) * 0.083, -0.023 + Math.cos(a + 0.52) * 0.083, -0.27, -0.17, DARK, M); } S.tube(0, -0.03, -0.142, 0.06, 0.05, 0.03, DARK, M, { ax: 'z', seg: 18 }); S.tube(0, -0.03, -0.232, 0.0835, 0.0835, 0.012, 0xffcf2e, 0, { ax: 'z', seg: 20, glow: 0.8 }); S.box(-0.026, 0.026, -0.085, -0.035, -0.5, -0.34, 0x2b2f2c, P.cloth, { bev: 0.012 }); },
+  lance: (S) => { S.tube(0, 0, -1.04, 0.0135, 0.018, 0.56, DARK, M, { ax: 'z', seg: 14 }); S.box(-0.03, 0.03, -0.022, 0.022, -1.12, -1.0, IRON, M, { bev: 0.008 }); for (const z of [-1.09, -1.045]) S.box(-0.032, 0.032, -0.012, 0.012, z, z + 0.018, 0x0c1012, 0); S.box(-0.026, 0.026, -0.03, 0.028, -0.62, -0.46, IRON, M, { bev: 0.01 }); S.box(-0.027, 0.027, 0.004, 0.009, -0.6, -0.48, 0xff5b47, 0, { glow: 1.6 }); S.tube(0, 0.105, -0.27, 0.027, 0.02, 0.09, DARK, M, { ax: 'z', seg: 16 }); S.tube(0, 0.105, -0.18, 0.018, 0.018, 0.2, DARK, M, { ax: 'z', seg: 14 }); S.tube(0, 0.105, 0.02, 0.022, 0.024, 0.06, DARK, M, { ax: 'z', seg: 14 }); S.tube(0, 0.105, -0.274, 0.023, 0.023, 0.006, 0xff8a6a, 0, { ax: 'z', seg: 14, glow: 0.9 }); for (const z of [-0.15, -0.02]) S.box(-0.013, 0.013, 0.045, 0.1, z, z + 0.026, IRON, M, { bev: 0.004 }); S.tube(0, 0.123, -0.09, 0.014, 0.014, 0.024, IRON, M, { seg: 10 }); for (const s of [-1, 1]) { S.at(s * 0.018, -0.026, -0.56, 0, 0.12, s * 0.12); S.tube(0, 0, 0.02, 0.006, 0.005, 0.2, IRON, M, { ax: 'z', seg: 8 }); } S.world(); },
+  coil: (S) => { S.box(-0.03, 0.03, -0.034, 0.034, -0.36, -0.24, IRON, M, { bev: 0.012 }); S.tube(0, 0, -0.56, 0.011, 0.011, 0.24, 0xb87a4a, M, { ax: 'z', seg: 10 }); for (let i = 0; i < 5; i++) { const z = -0.385 - i * 0.036, r = 0.043 - i * 0.0035; S.tube(0, 0, z, r, r, 0.016, 0xb87a4a, M, { ax: 'z', seg: 18 }); S.tube(0, 0, z - 0.009, r * 0.86, r * 0.86, 0.007, 0x7fe0ff, 0, { ax: 'z', seg: 18, glow: 2.6 }); } for (let i = 0; i < 3; i++) { S.at(0, 0, -0.55, 0, 0, i * 2.094); S.box(-0.007, 0.007, 0.03, 0.043, -0.08, 0.2, DARK, M, { bev: 0.003 }); S.box(-0.007, 0.007, 0.018, 0.043, -0.085, -0.07, DARK, M, { bev: 0.002 }); } S.world(); S.lathe(0, 0, -0.565, [[0.001, -0.013], [0.013, 0], [0.001, 0.013]], 0xdff8ff, 0, { seg: 10, glow: 6 }); for (const s of [-1, 1]) { S.tube(s * 0.036, 0.018, -0.22, 0.014, 0.014, 0.15, 0x22343b, M, { ax: 'z', seg: 12 }); S.tube(s * 0.036, 0.018, -0.17, 0.0148, 0.0148, 0.05, 0x7fe0ff, 0, { ax: 'z', seg: 12, glow: 1.6 }); } S.box(-0.02, 0.02, 0.05, 0.075, -0.12, 0.02, DARK, M, { bev: 0.006 }); },
+};
+const built = (g, st, k) => { if (!FRONT[k]) { const S = new Shape(); SHAPES[k](S); FRONT[k] = S.geo(); FRONT[k].userData.keep = 1; } const m = new THREE.Mesh(FRONT[k], (built.mat ||= st.thing())); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; g.add(m); };
 // Guns: where the hands sit (grip, support), the muzzle, and the parts: [shape, picture, how far back, how far up]
 const own = (k, L, ...o) => [...L.map((q) => [`${k}.${q}`, k]), ...o], v3 = (x, y, z) => new V3(x, y, z), ALL = ['body', 'bolt', 'charge', 'mag', 'trigger'];
 export const ARMS = {
@@ -52,6 +61,10 @@ export const ARMS = {
   battle: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.012, -0.35), muzzle: v3(0, 0, -0.62), under: true, up: -0.03, tilt: 0.07, parts: own('battle', ALL, ['carbine.holo', 'carbine'], ['carbine.can', 'carbine', -0.0675]) },
   auto12: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.02, -0.33), muzzle: v3(0, 0, -0.58), under: true, up: -0.03, tilt: 0.07, parts: own('auto12', ['body', 'bolt', 'mag', 'trigger'], ['carbine.dot', 'carbine']) },
   falk7: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.03, -0.19), muzzle: v3(0, 0, -0.32), under: true, up: -0.03, tilt: 0.07, parts: own('falk7', ALL, ['carbine.dot', 'carbine', 0.085], ['carbine.hider', 'carbine', 0.212]) },
+  // the three special weapons: a known gun's grip, with its own front built from solids
+  drum: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.05, -0.4), muzzle: v3(0, 0.005, -0.7), under: true, up: -0.03, tilt: 0.07, parts: own('auto12', ['body', 'trigger'], ['carbine.dot', 'carbine']), extra: (g, st) => built(g, st, 'drum') },
+  lance: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.012, -0.35), muzzle: v3(0, 0, -1.12), under: true, up: -0.03, tilt: 0.07, parts: own('battle', ALL), extra: (g, st) => built(g, st, 'lance') },
+  coil: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.035, -0.24), muzzle: v3(0, 0, -0.62), under: true, up: -0.03, tilt: 0.07, parts: own('falk7', ['body', 'trigger', 'charge']), extra: (g, st) => built(g, st, 'coil') },
   rifle: { grip: v3(0, -0.08, -0.012), fore: v3(0, -0.012, -0.29), muzzle: v3(0, 0, -0.6), under: true, tilt: 0.2, parts: [['rifle', 'enemy']] },
   pistol: { grip: v3(0, -0.055, 0.014), fore: v3(0, -0.06, 0.004), muzzle: v3(0, 0.0125, -0.155), short: 1, parts: own('pistol', ['body', 'barrel', 'slide', 'trigger', 'mag', 'plate']) },
 };
