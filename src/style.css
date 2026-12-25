@@ -182,3 +182,5 @@ footer { flex: none; display: flex; flex-wrap: wrap; gap: 12px; margin-top: clam
 #hud.film > :not(.says), #touch.film > * { opacity: 0 !important; transition: opacity .3s; } #hud.film .says { font-size: 1.4em; }
 /* small screens: nothing smaller than you can read, nothing smaller than a thumb */
 @media (max-height: 480px) { [data-dev=touch] .find small { font-size: 13px; } [data-dev=touch] .find p { font-size: 13.5px; } [data-dev=touch] .find { background: rgba(8, 24, 28, .94); width: 19em; } [data-dev=touch] .pals b { font-size: 13px; } [data-dev=touch] .goal small { font-size: 13px; } .s-title .duo .it { min-height: 40px; display: flex; align-items: center; } .s-title .duo { margin-top: 0; } .s-gear footer { gap: 8px; } .s-gear footer .go, .s-gear footer .bk { padding-left: 12px; padding-right: 12px; font-size: 18px; white-space: nowrap; } }
+.row label small { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.2; opacity: .8; max-width: 300px; }
+.s-tested .note { max-width: min(56ch, 44vw); }
