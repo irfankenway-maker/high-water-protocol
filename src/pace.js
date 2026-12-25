@@ -1,9 +1,9 @@
 // The frame limit, what the game reads from the clock, and how sharp the picture may be. No drawing, tested in node.
 export const LIMITS = [30, 45, 60, 90, 120];
-const N = 48, HEAR = 16, TRY = 74, near = (r) => { const k = [30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90, 120].reduce((a, b) => (Math.abs(r / b - 1) < Math.abs(r / a - 1) ? b : a)); return Math.abs(r / k - 1) < 0.045 ? k : r; }, at = (L, k) => L[Math.min(L.length - 1, Math.floor(L.length * k))];
+const N = 48, HEAR = 16, TRY = 74, near = (r) => { const k = [30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90, 120].reduce((a, b) => (Math.abs(r / b - 1) < Math.abs(r / a - 1) ? b : a)); return Math.abs(r / k - 1) < 0.045 ? k : 0; }, at = (L, k) => L[Math.min(L.length - 1, Math.floor(L.length * k))];
 // Which of the screen's refreshes should be drawn. Always every one, every second one, every third one and so on: a picture that stands for one refresh and the next
 // for two looks like stutter, however many there are. So 60 on a 90 Hz screen is an even 45.
-export const evenly = (hz, limit) => { const r = hz / limit; return r < 1.26 ? 1 : Math.ceil(r - 0.08); };
+export const evenly = (hz, limit) => { const r = hz / limit, n = r < 1.26 ? 1 : Math.ceil(r - 0.08); return n > 1 && hz / n < 28 ? n - 1 : n; }; // never as low as 24
 export class Pace {
   constructor() { this.tick = this.fast = 0; this.rate = 0; this.prev = 0; this.last = -1e9; this.n = 1; this.mean = 0; this.owed = 0; this.panel = 0; this.lim = 0; this.dry = 0; this.busy = this.half = 0; this.few = []; this.asked = 0; this.ask(); }
   // hz: what the screen itself really does, when somebody can tell (the Steam Deck's window can). lim: the number on the limiter; it may be an old one, so it only counts once that many pictures come through. The browser there goes on believing in 90 after the Deck's limiter has turned the screen down to 60.
@@ -23,18 +23,18 @@ export class Pace {
   learn(ms, busy = 0) { this.tick = ms; if (!this.fast || ms < this.fast || (busy && busy < this.fast * 0.6)) this.fast = ms; }
   // Fewer pictures come through than the screen and the game could show: a limiter outside. L: how many came through in the first and in the second half of a look, busy: ms the game itself needs for one, chip: is the graphics chip's time part of that?
   // A device that is too slow looks much the same, so: where the Deck tells its limit only that number counts; elsewhere the graphics chip must be known to be quick. When every second refresh is missing it has to be quicker still, for that is what a slow one does.
-  outside(L, busy, chip) { const [p, q] = L, k = near((p + q) / 2); if (!(p > 9 && q > 9) || Math.abs(p / q - 1) > 0.04) return 0; if (this.panel) return this.held && Math.abs(q / this.lim - 1) < 0.04 ? this.lim : 0; const r = 1000 / this.tick / k, whole = Math.abs(r - Math.round(r)) < 0.06; return chip && q < 930 / this.tick && busy < 0.8 * (whole ? this.tick : 1000 / k) && Math.abs(q / k - 1) < 0.03 ? k : 0; }
+  outside(L, busy, chip, limit = 0) { const [p, q] = L, k = near((p + q) / 2); if (!(p > 9 && q > 9) || Math.abs(p / q - 1) > 0.04) return 0; if (this.panel) return this.held && Math.abs(q / this.lim - 1) < 0.04 ? this.lim : 0; const r = 1000 / this.tick / k, whole = Math.abs(r - Math.round(r)) < 0.06; return k && (chip || (!whole && k < limit * 1.03)) && q < 930 / this.tick && busy < (whole ? 0.8 * this.tick : 940 / k) && Math.abs(q / k - 1) < 0.03 ? k : 0; }
   drain(t) { this.next = t + 3300 / this.real; } // the row of waiting pictures may empty
-  // t: time of this refresh, in ms. busy: ms the game itself needs for one, on the processor or the graphics chip; chip: whether the chip's time is known. True when a new picture is wanted.
+  // t: time of this refresh, in ms. busy: ms the game itself needs for one, on the processor or the graphics chip; chip: whether the chip's time is known; deck: on a Steam Deck a limiter is likely, so it is believed without that time too. True when a new picture is wanted.
   // Something outside (the Deck's limiter) can only be noticed while every refresh is drawn: leave some out and it has nothing to hold back. A game that then drew every second of 90 believed ones
   // gave 45 pictures to a screen doing 60, which is as uneven as it gets. So it listens for a moment, then draws every refresh for a moment, and looks how many come through.
-  wants(t, limit, { draws = true, busy = 0, chip = busy > 0 } = {}) {
+  wants(t, limit, { draws = true, busy = 0, chip = busy > 0, deck = false } = {}) {
     if (!draws) { this.prev = 0; this.gaps = []; this.full = []; this.next = 0; if (t - this.last < 1000 / limit - 3) return false; this.last = t; return true; }
     const gap = this.prev ? t - this.prev : 0, yes = () => { this.last = t; return true; }; this.prev = t; if (gap > 2 && gap < 100) this.gaps.push(gap);
     if (this.hear > 0) { if (--this.hear === 0) { this.asked = t; this.learn(this.heard()[0] || 1000 / 60, chip ? busy : 0); this.mean = this.tick / 1000; if (this.panel && !this.held) { this.try = 0; this.again = 1e12; this.mean = evenly(this.real, limit) / this.real; } } return this.hear & 1 && gap < 40 ? false : yes(); }
     if (this.try > 0) {
       if (--this.try === TRY - 14) { this.gaps = []; this.busy = 0; } else if (this.try === (TRY - 14) >> 1) this.half = this.heard()[1]; if (this.try < TRY - 14) this.busy = Math.max(this.busy, Math.min(busy, 200));
-      if (this.try === 0) { const got = this.heard()[1]; this.rate = got; this.cap = this.outside([this.half, got], this.busy, chip); if (this.cap) this.tick = Math.min(this.tick, this.fast, this.panel ? 1000 / this.panel : 1e3); /* the row was full, so the refreshes came at the limiter's beat */ this.again = this.cap || this.held || got < 930 / this.tick ? t + this.calm : 1e12; this.calm = Math.min(this.calm * 2, 240e3); this.mean = Math.max(evenly(this.real, limit) / this.real, 0.8 / got); if (this.real < 990 / this.tick) this.drain(t); } return yes();
+      if (this.try === 0) { const got = this.heard()[1]; this.rate = got; this.cap = this.outside([this.half, got], this.busy, chip, deck ? limit : 0); if (this.cap) this.tick = Math.min(this.tick, this.fast, this.panel ? 1000 / this.panel : 1e3); /* the row was full, so the refreshes came at the limiter's beat */ this.again = this.cap || this.held || got < 930 / this.tick ? t + this.calm : 1e12; this.calm = Math.min(this.calm * 2, 240e3); this.mean = Math.max(evenly(this.real, limit) / this.real, 0.8 / got); if (this.real < 990 / this.tick) this.drain(t); } return yes();
     }
     const ms = this.tick, real = this.real, own = Math.abs((real * ms) / 1000 - 1) < 0.03; this.n = evenly(real, limit);
     if (this.gaps.length >= N) { const [q, got] = this.heard(); this.rate = got; if (q < ms * 0.9 || (q > ms * 1.15 && (this.panel && !own ? Math.abs((q * this.panel) / 1000 - 1) < 0.04 : this.n > 1 || !own))) { this.learn(q, chip ? busy : 0); return yes(); } }
@@ -54,7 +54,7 @@ export class Pace {
     if (real < this.mean * 0.5) return real; // the slow spell is over
     this.mean += (real - this.mean) * 0.04; this.owed += real - this.mean; const k = Math.max(-this.mean * 0.15, Math.min(this.mean * 0.15, this.owed * 0.06)); this.owed -= k; return this.mean + k;
   }
-  get hz() { return Math.round(this.screen); }
+  get hz() { const s = this.screen; return near(s) || Math.round(s); }
   // What a limit really gives on this screen.
   gives(limit) { return this.hz ? Math.min(this.hz, Math.round(this.hz / evenly(this.hz, limit))) : limit; }
 }
