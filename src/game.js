@@ -130,9 +130,9 @@ export class Game {
   // When the graphics chip can't keep up the sharpness goes down a step, and up again when there is time to spare. A limiter, here or in the Deck's own menu, costs no sharpness.
   // A change is only noted here and made just before the next picture is drawn: resizing empties the screen, so doing it after drawing showed a black frame.
   sharp(raw) {
-    if (raw > 250 || this.auto || this.pace.looking) { this.gaps.length = 0; this.sh = 0; return; } this.gaps.push(raw / 1000); this.sh = (this.sh || 0) + raw; if (this.sh < 900 || this.gaps.length < 8) return; const gaps = this.gaps.slice(1).map((x, i) => (x + this.gaps[i]) / 2) /* two by two: 40 a second on a 60 Hz clock reads as 17, 33, 17, 33 */, S = this.sharpness, px = Math.round(this.st.scale * 100); this.gaps = []; this.sh = 0;
+    if (raw > 250 || this.auto || this.pace.looking) { this.gaps.length = 0; this.sh = 0; return; } if (this.pace.rested(this.last)) return; this.gaps.push(raw / 1000); this.sh = (this.sh || 0) + raw; if (this.sh < 900 || this.gaps.length < 8) return; const gaps = this.gaps.slice(1).map((x, i) => (x + this.gaps[i]) / 2) /* two by two: 40 a second on a 60 Hz clock reads as 17, 33, 17, 33 */, S = this.sharpness, px = Math.round(this.st.scale * 100); this.gaps = []; this.sh = 0;
     const n = S.look({ gaps, chip: this.gauge.ms, want: this.pace.want(this.mode === 'test' ? 60 : save.set.limit), px, min: 55, top: 100, now: performance.now(), step: 5 });
-    if (this.view.plain ? n > 80 : n <= 55 && S.slow > 3) this.view.plain = !this.view.plain; if (n !== px) { this.st.scale = n / 100; this.resharp = 1; this.gauge.clear(); }
+    if (this.view.plain ? n > 80 : n <= 55 && S.slow > 3) this.view.plain = !this.view.plain; if (n < px) this.pace.eased(performance.now()); if (n !== px) { this.st.scale = n / 100; this.resharp = 1; this.gauge.clear(); }
   }
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
